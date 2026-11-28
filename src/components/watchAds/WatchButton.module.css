@@ -1,0 +1,106 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  overflow: hidden;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-xs);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+  transition: background 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.status_available:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(110deg, var(--color-primary), var(--color-primary-dark));
+  box-shadow: var(--shadow-button);
+  color: var(--color-surface);
+}
+
+.icon {
+  flex: none;
+  transition: transform 180ms ease;
+}
+
+.status_available:hover .icon {
+  transform: translateX(var(--space-half));
+}
+
+.status_watching {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  cursor: wait;
+}
+
+.status_disabled {
+  border-color: var(--color-border);
+  background: var(--color-background);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.status_completed {
+  border-color: var(--color-success-soft);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  cursor: default;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--color-primary-glow);
+  border-top-color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  animation: spin 750ms linear infinite;
+}
+
+.ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-glow);
+  pointer-events: none;
+  animation: ripple 550ms ease-out forwards;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icon {
+    transition: none;
+  }
+
+  .spinner,
+  .ripple {
+    animation: none;
+  }
+}

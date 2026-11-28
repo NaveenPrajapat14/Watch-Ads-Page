@@ -1,0 +1,20 @@
+.reveal {
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(var(--space-3));
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+
+.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

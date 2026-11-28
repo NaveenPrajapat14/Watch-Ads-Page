@@ -1,0 +1,64 @@
+.appShell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-background);
+}
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+}
+
+.main {
+  width: 100%;
+  padding: var(--space-8) clamp(var(--space-5), 3.2vw, var(--space-12)) var(--space-12);
+}
+
+.pageContent {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  border: 0;
+  background: var(--color-overlay);
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 100;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-primary);
+  font-weight: 750;
+  transform: translateY(calc(0px - var(--space-16)));
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+@media (max-width: 1023px) {
+  .workspace {
+    margin-left: 0;
+  }
+
+  .main {
+    padding-top: var(--space-6);
+  }
+}
+
+@media (max-width: 599px) {
+  .main {
+    padding: var(--space-5) var(--space-4) var(--space-10);
+  }
+}

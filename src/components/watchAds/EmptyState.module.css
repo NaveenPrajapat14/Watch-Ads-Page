@@ -1,0 +1,109 @@
+.emptyState {
+  display: flex;
+  min-height: 254px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+  animation: appear 350ms ease both;
+}
+
+.celebration {
+  border-color: var(--color-success-soft);
+  background: var(--color-success-soft);
+}
+
+.illustrationCircle {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.celebration .illustrationCircle {
+  background: var(--color-surface);
+  color: var(--color-success);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.description {
+  max-width: 430px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.refreshButton {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-xs);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.refreshButton:hover {
+  transform: translateY(-1px);
+  background: var(--color-primary-dark);
+}
+
+.celebration .refreshButton {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.celebration .refreshButton:hover {
+  background: var(--color-success);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 420px) {
+  .emptyState {
+    min-height: 230px;
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyState {
+    animation: none;
+  }
+
+  .refreshButton {
+    transition: none;
+  }
+}

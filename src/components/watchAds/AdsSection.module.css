@@ -1,0 +1,167 @@
+.section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.heading,
+.refreshGroup {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 19px;
+  font-weight: 760;
+  letter-spacing: -0.5px;
+}
+
+.countBadge {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 9px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.refreshGroup {
+  gap: var(--space-2);
+}
+
+.refreshText {
+  color: var(--color-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.refreshText strong {
+  color: var(--color-ink);
+  font-weight: 750;
+}
+
+.refreshButton {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.refreshButton:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+
+.refreshButton:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.spinning {
+  animation: rotate 900ms linear infinite;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.grid > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.grid > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.grid > :nth-child(4) {
+  animation-delay: 150ms;
+}
+
+.grid > :nth-child(5) {
+  animation-delay: 200ms;
+}
+
+.grid > :nth-child(6) {
+  animation-delay: 250ms;
+}
+
+.footer {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1199px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 649px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .header {
+    align-items: flex-start;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .refreshGroup {
+    gap: var(--space-1);
+    padding-top: var(--space-1);
+  }
+
+  .refreshText {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+}

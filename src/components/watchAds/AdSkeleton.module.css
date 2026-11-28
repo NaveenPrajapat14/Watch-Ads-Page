@@ -1,0 +1,112 @@
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.details {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.copy {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.block {
+  background: linear-gradient(
+    100deg,
+    var(--color-skeleton) 20%,
+    var(--color-skeleton-highlight) 45%,
+    var(--color-skeleton) 70%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.thumbnail {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  width: 62%;
+  height: 13px;
+  border-radius: var(--radius-pill);
+}
+
+.line {
+  width: 95%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+}
+
+.shortLine {
+  width: 58%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+}
+
+.meta {
+  display: flex;
+  min-height: 29px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.badge {
+  width: 68px;
+  height: 23px;
+  border-radius: var(--radius-pill);
+}
+
+.status {
+  width: 57px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+}
+
+.button {
+  width: 100%;
+  height: 42px;
+  border-radius: var(--radius-xs);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+  }
+
+  .thumbnail {
+    width: 100%;
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}
