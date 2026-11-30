@@ -130,7 +130,7 @@
 
 .continueButton {
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 .continueButton:hover {

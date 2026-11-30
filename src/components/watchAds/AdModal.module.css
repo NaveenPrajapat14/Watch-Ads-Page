@@ -95,7 +95,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: var(--radius-md);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   isolation: isolate;
 }
 
@@ -136,7 +136,7 @@
   bottom: -19px;
   width: 78px;
   height: 78px;
-  border: 1px solid var(--color-surface);
+  border: 1px solid var(--color-on-primary);
   border-radius: var(--radius-pill);
   opacity: 0.25;
 }
@@ -187,7 +187,7 @@
   border-radius: var(--radius-xs);
   background: linear-gradient(110deg, var(--color-primary), var(--color-primary-dark));
   box-shadow: var(--shadow-button);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   cursor: pointer;
   font-size: 12px;
   font-weight: 750;
@@ -235,7 +235,7 @@
   position: absolute;
   width: 120px;
   height: 120px;
-  border: 1px solid var(--color-surface);
+  border: 1px solid var(--color-on-primary);
   border-radius: var(--radius-pill);
   opacity: 0.18;
   animation: playerPulse 2.8s ease-in-out infinite;
@@ -250,7 +250,7 @@
   padding: var(--space-2);
   border-radius: var(--radius-xs);
   background: var(--color-overlay);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   font-size: 11px;
   font-weight: 750;
   text-shadow: var(--shadow-button);
@@ -420,7 +420,7 @@
 .leaveButton {
   border-color: var(--color-danger);
   background: var(--color-danger);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 @keyframes fadeIn {

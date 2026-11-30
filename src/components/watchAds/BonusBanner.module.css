@@ -8,6 +8,7 @@
   border-radius: var(--radius-md);
   background: linear-gradient(110deg, var(--color-warning-soft), var(--color-surface) 72%);
   box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
   transition: box-shadow 180ms ease, transform 180ms ease;
 }
 

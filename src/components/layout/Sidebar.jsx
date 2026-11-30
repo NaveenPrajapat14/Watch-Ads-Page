@@ -76,7 +76,7 @@ function Sidebar({ isOpen, onClose }) {
     >
       <div className={styles.brandRow}>
         <NavLink aria-label="VELOOP home" className={styles.brand} to="/">
-          <span aria-hidden="true" className={styles.brandMark}>V</span>
+          <img alt="" className={styles.brandMark} height="35" src="/favicon.svg" width="35" />
           <span className={styles.brandName}>VELOOP</span>
         </NavLink>
         <button
