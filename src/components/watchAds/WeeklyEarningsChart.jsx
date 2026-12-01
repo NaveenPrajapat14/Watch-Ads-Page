@@ -43,6 +43,16 @@ function WeeklyEarningsChart() {
           role="group"
           viewBox="0 0 280 112"
         >
+          <defs>
+            <linearGradient id="weekly-bar-gradient" x1="0" x2="0" y1="0" y2="1">
+              <stop className={styles.barGradientStart} offset="0%" />
+              <stop className={styles.barGradientEnd} offset="100%" />
+            </linearGradient>
+            <linearGradient id="weekly-current-gradient" x1="0" x2="0" y1="0" y2="1">
+              <stop className={styles.currentGradientStart} offset="0%" />
+              <stop className={styles.currentGradientEnd} offset="100%" />
+            </linearGradient>
+          </defs>
           <line className={styles.baseline} x1="0" x2="280" y1={chartBaseline} y2={chartBaseline} />
           {chartData.map((item, index) => {
             const height = maxValue > 0 ? (item.value / maxValue) * chartHeight : 0

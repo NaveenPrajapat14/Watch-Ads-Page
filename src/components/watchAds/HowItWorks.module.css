@@ -24,7 +24,7 @@
 
 .walletLink {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
@@ -35,10 +35,11 @@
   font-size: 10px;
   font-weight: 750;
   white-space: nowrap;
-  transition: background 150ms ease, color 150ms ease;
+  transition: background 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 .walletLink:hover {
+  transform: translateY(-1px);
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
@@ -46,7 +47,7 @@
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -56,41 +57,60 @@
   position: relative;
   display: grid;
   min-width: 0;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  min-height: 148px;
+  grid-template-columns: 72px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.step:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary-soft);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.step:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--space-6);
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-warning));
+  content: '';
+  transform: translateY(-50%);
 }
 
 .stepNumber {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-3);
+  right: var(--space-3);
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
   place-items: center;
+  border: 1px solid var(--color-primary-soft);
   border-radius: var(--radius-pill);
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  box-shadow: var(--shadow-button);
   color: var(--color-on-primary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
-.stepIcon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.icon_earn {
-  background: var(--color-warning-soft);
-  color: var(--color-warning-soft-ink);
-}
-
-.icon_withdraw {
-  background: var(--color-success-soft);
-  color: var(--color-success);
+.stepImage {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px var(--color-primary-glow));
 }
 
 .stepCopy {
@@ -100,23 +120,15 @@
 .stepTitle {
   margin: 0;
   color: var(--color-ink);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 
 .description {
-  margin: var(--space-1) 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
-}
-
-.arrow {
-  position: absolute;
-  top: 50%;
-  right: calc(0px - var(--space-5));
-  color: var(--color-muted);
-  transform: translateY(-50%);
 }
 
 @media (max-width: 1023px) {
@@ -129,12 +141,13 @@
     gap: var(--space-4);
   }
 
-  .step {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
-
-  .arrow {
-    display: none;
+  .step:not(:last-child)::after {
+    top: 100%;
+    left: 54px;
+    width: 2px;
+    height: var(--space-4);
+    background: linear-gradient(180deg, var(--color-primary), var(--color-warning));
+    transform: none;
   }
 }
 
@@ -150,12 +163,25 @@
   }
 
   .step {
-    gap: var(--space-2);
+    min-height: 128px;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .stepImage {
+    width: 60px;
+    height: 60px;
+  }
+
+  .step:not(:last-child)::after {
+    left: 45px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .walletLink {
+  .walletLink,
+  .step {
     transition: none;
   }
 }

@@ -23,6 +23,7 @@
 
 .brand {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: var(--space-2-5);
 }
@@ -44,6 +45,9 @@
 
 .closeButton {
   display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
   padding: var(--space-1-5);
   border: 0;
   border-radius: var(--radius-xs);
@@ -119,6 +123,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: linear-gradient(150deg, var(--color-primary-tint), var(--color-surface));
+  backdrop-filter: blur(18px);
 }
 
 .premiumIcon {
@@ -152,7 +157,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1-5);
-  min-height: 35px;
+  min-height: 44px;
   border: 0;
   border-radius: var(--radius-xs);
   background: var(--color-primary);
@@ -160,6 +165,7 @@
   cursor: pointer;
   font-size: 11px;
   font-weight: 700;
+  text-decoration: none;
   transition: background 160ms ease, transform 160ms ease;
 }
 
@@ -184,11 +190,11 @@
   }
 
   .navItem {
-    min-height: 41px;
+    min-height: 44px;
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .sidebar {
     z-index: 40;
     width: min(290px, calc(100vw - 56px));

@@ -1,5 +1,6 @@
-import { Gift, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { gift } from '../../assets/index.js'
 import { bonusBanner } from '../../data/dummyData.js'
 import styles from './BonusBanner.module.css'
 
@@ -12,7 +13,15 @@ function BonusBanner() {
       to={bonusBanner.route}
     >
       <span aria-hidden="true" className={styles.iconCircle}>
-        <Gift className={styles.giftIcon} size={23} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className={styles.giftImage}
+          height="768"
+          loading="lazy"
+          src={gift}
+          width="768"
+        />
         <Sparkles className={styles.sparkle} size={13} />
       </span>
       <span className={styles.copy}>

@@ -36,7 +36,14 @@ export function useEarningsState() {
     }))
   }, [])
 
-  return useMemo(() => ({ ...earnings, addReward }), [earnings, addReward])
+  const withdrawBalance = useCallback(() => {
+    setEarnings((current) => ({ ...current, balance: 0 }))
+  }, [])
+
+  return useMemo(
+    () => ({ ...earnings, addReward, withdrawBalance }),
+    [earnings, addReward, withdrawBalance],
+  )
 }
 
 /** Reads the app-wide earnings state, throwing if the provider is missing. */

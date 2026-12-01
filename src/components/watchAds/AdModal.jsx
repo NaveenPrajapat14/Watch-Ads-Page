@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Clock3, Gift, Pause, X } from 'lucide-react'
-import adIcons from '../../utils/adIcons.js'
+import { Clock3, Pause, X } from 'lucide-react'
 import useBodyScrollLock from '../../hooks/useBodyScrollLock.js'
 import useCountdown from '../../hooks/useCountdown.js'
 import { VE_LABEL } from '../../utils/constants.js'
@@ -32,7 +31,6 @@ function AdModal({
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
   const stayButtonRef = useRef(null)
-  const AdIcon = ad ? adIcons[ad.icon] : Gift
   const duration = ad?.duration ?? 1
 
   const handleCountdownComplete = useCallback(() => {
@@ -165,7 +163,14 @@ function AdModal({
         {phase === 'ready' && (
           <div className={styles.ready}>
             <div className={`${styles.thumbnail} ${styles[`theme_${ad.theme}`]}`}>
-              <AdIcon aria-hidden="true" size={42} strokeWidth={1.7} />
+              <img
+                alt={ad.imageAlt}
+                className={styles.productImage}
+                height={ad.imageHeight}
+                loading="lazy"
+                src={ad.image}
+                width={ad.imageWidth}
+              />
               <span className={styles.thumbnailGlow} />
             </div>
             <h3 className={styles.adTitle}>{ad.title}</h3>
@@ -186,7 +191,14 @@ function AdModal({
         {phase === 'playing' && (
           <div className={styles.playing}>
             <div className={`${styles.player} ${styles[`theme_${ad.theme}`]}`}>
-              <AdIcon aria-hidden="true" className={styles.playerIcon} size={52} strokeWidth={1.5} />
+              <img
+                alt={ad.imageAlt}
+                className={styles.playerImage}
+                height={ad.imageHeight}
+                loading="lazy"
+                src={ad.image}
+                width={ad.imageWidth}
+              />
               <span className={styles.playerPulse} />
               <span className={styles.playerLabel}>{ad.title}</span>
             </div>
@@ -293,7 +305,10 @@ const adShape = PropTypes.shape({
   duration: PropTypes.number.isRequired,
   reward: PropTypes.number.isRequired,
   theme: PropTypes.oneOf(['purple', 'green', 'orange', 'blue', 'teal', 'violet']).isRequired,
-  icon: PropTypes.string.isRequired,
+  image: PropTypes.string.isRequired,
+  imageAlt: PropTypes.string.isRequired,
+  imageWidth: PropTypes.number.isRequired,
+  imageHeight: PropTypes.number.isRequired,
 })
 
 AdModal.propTypes = {

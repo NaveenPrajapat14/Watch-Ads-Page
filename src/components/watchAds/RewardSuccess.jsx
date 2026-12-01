@@ -44,6 +44,7 @@ function RewardSuccess({
     })
     return () => {
       isMounted = false
+      confettiFiredRef.current = false
     }
   }, [])
 

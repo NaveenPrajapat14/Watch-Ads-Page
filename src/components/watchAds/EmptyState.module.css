@@ -8,6 +8,7 @@
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  backdrop-filter: blur(18px);
   text-align: center;
   animation: appear 350ms ease both;
 }
@@ -50,7 +51,7 @@
 
 .refreshButton {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);

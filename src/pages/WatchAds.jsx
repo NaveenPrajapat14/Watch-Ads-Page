@@ -76,6 +76,7 @@ function WatchAds() {
         <StatsGrid
           adsWatchedToday={adsWatchedToday}
           availableCount={availableCount}
+          dailyGoal={dailyGoal}
           lifetimeEarnings={lifetimeEarnings}
           todayEarnings={todayEarnings}
         />

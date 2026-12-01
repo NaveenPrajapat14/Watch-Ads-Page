@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import PropTypes from 'prop-types'
 import { Check, Clock3 } from 'lucide-react'
-import adIcons from '../../utils/adIcons.js'
+import { coin } from '../../assets/index.js'
 import { VE_LABEL } from '../../utils/constants.js'
 import WatchButton from './WatchButton.jsx'
 import styles from './AdCard.module.css'
@@ -15,7 +15,6 @@ const statusLabels = {
 
 /** Presents an advertisement with its details, reward, status, and action. */
 function AdCard({ ad, onWatch }) {
-  const AdIcon = adIcons[ad.icon]
   const isAvailable = ad.status === 'available'
   const isDimmed = ad.status === 'completed' || ad.status === 'disabled'
 
@@ -28,7 +27,14 @@ function AdCard({ ad, onWatch }) {
       <div className={styles.adDetails}>
         <div className={`${styles.thumbnail} ${styles[`theme_${ad.theme}`]}`}>
           {ad.sponsored && <span className={styles.sponsored}>Sponsored</span>}
-          <AdIcon aria-hidden="true" className={styles.adIcon} size={36} strokeWidth={1.8} />
+          <img
+            alt={ad.imageAlt}
+            className={styles.productImage}
+            height={ad.imageHeight}
+            loading="lazy"
+            src={ad.image}
+            width={ad.imageWidth}
+          />
           <span aria-hidden="true" className={styles.thumbnailGlow} />
         </div>
         <div className={styles.copy}>
@@ -41,7 +47,10 @@ function AdCard({ ad, onWatch }) {
         </div>
       </div>
       <div className={styles.metaRow}>
-        <span className={styles.rewardBadge}>+{ad.reward} {VE_LABEL}</span>
+        <span className={styles.rewardBadge}>
+          <img alt="" className={styles.rewardCoin} height="18" loading="lazy" src={coin} width="18" />
+          +{ad.reward} {VE_LABEL}
+        </span>
         <span className={`${styles.status} ${styles[`status_${ad.status}`]}`}>
           {ad.status === 'completed' && <Check aria-hidden="true" size={12} />}
           {ad.status !== 'completed' && <span aria-hidden="true" className={styles.statusDot} />}
@@ -69,7 +78,10 @@ AdCard.propTypes = {
     sponsored: PropTypes.bool.isRequired,
     limitedTime: PropTypes.bool.isRequired,
     theme: PropTypes.oneOf(['purple', 'green', 'orange', 'blue', 'teal', 'violet']).isRequired,
-    icon: PropTypes.string.isRequired,
+    image: PropTypes.string.isRequired,
+    imageAlt: PropTypes.string.isRequired,
+    imageWidth: PropTypes.number.isRequired,
+    imageHeight: PropTypes.number.isRequired,
   }).isRequired,
   onWatch: PropTypes.func.isRequired,
 }

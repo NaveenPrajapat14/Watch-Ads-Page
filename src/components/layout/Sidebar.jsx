@@ -9,20 +9,20 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { ROUTES } from '../../utils/constants.js'
 import styles from './Sidebar.module.css'
 
 const navigation = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: '#dashboard' },
-  { label: 'Watch Ads', icon: Gift, href: ROUTES.watchAds, active: true },
-  { label: 'Rewards', icon: Gift, href: '#rewards' },
-  { label: 'Wallet', icon: Wallet, href: '#wallet' },
-  { label: 'History', icon: Clock3, href: '#history' },
-  { label: 'Profile', icon: UserRound, href: '#profile' },
-  { label: 'Settings', icon: Settings, href: '#settings' },
-  { label: 'Help & Support', icon: CircleHelp, href: '#help' },
+  { label: 'Dashboard', icon: LayoutDashboard, href: ROUTES.dashboard },
+  { label: 'Watch Ads', icon: Gift, href: ROUTES.watchAds },
+  { label: 'Rewards', icon: Gift, href: ROUTES.rewards },
+  { label: 'Wallet', icon: Wallet, href: ROUTES.wallet },
+  { label: 'History', icon: Clock3, href: ROUTES.history },
+  { label: 'Profile', icon: UserRound, href: ROUTES.profile },
+  { label: 'Settings', icon: Settings, href: ROUTES.settings },
+  { label: 'Help & Support', icon: CircleHelp, href: ROUTES.help },
 ]
 
 /** Renders primary navigation and the membership promotion. */
@@ -92,7 +92,7 @@ function Sidebar({ isOpen, onClose }) {
       <div className={styles.navLabel}>MENU</div>
       <nav aria-label="Primary" className={styles.navList}>
         {navigation.map(({ label, icon: Icon, href }) => {
-          const active = label === 'Watch Ads' && (pathname === ROUTES.watchAds || pathname === '/watch-ads')
+          const active = pathname === href || (label === 'Watch Ads' && pathname === '/watch-ads')
 
           return (
             <NavLink
@@ -117,9 +117,9 @@ function Sidebar({ isOpen, onClose }) {
           </span>
           <p className={styles.premiumTitle}>Go Premium</p>
           <p className={styles.premiumText}>Unlock more ways to earn every day.</p>
-          <button className={styles.premiumButton} type="button">
+          <Link className={styles.premiumButton} onClick={onClose} to={ROUTES.upgrade}>
             Explore plans <FiArrowUpRight aria-hidden="true" size={15} />
-          </button>
+          </Link>
         </div>
         <p className={styles.copyright}>© 2025 VELOOP Rewards</p>
       </footer>

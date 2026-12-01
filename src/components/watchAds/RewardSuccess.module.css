@@ -115,7 +115,7 @@
 .continueButton,
 .nextButton {
   display: inline-flex;
-  min-height: 43px;
+  min-height: 44px;
   flex: 1;
   align-items: center;
   justify-content: center;

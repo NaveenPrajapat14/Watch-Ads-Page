@@ -1,0 +1,390 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  animation: pageFadeIn 400ms ease both;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.pageTitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+}
+
+.pageDescription {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.earnLink,
+.historyLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary-soft);
+  border-radius: var(--radius-xs);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.earnLink:hover,
+.historyLink:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.balanceCard {
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 85% 20%, var(--color-background-glow), transparent 55%),
+    var(--color-surface);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px);
+}
+
+.balanceCopy {
+  min-width: 0;
+}
+
+.balanceLabel {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.balanceValue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-ink);
+}
+
+.coinImage {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px var(--color-warning-soft));
+}
+
+.balanceValue strong {
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 850;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.balanceValue > span {
+  align-self: flex-end;
+  padding-bottom: var(--space-1);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.fiatValue {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.fiatValue strong {
+  margin-left: var(--space-1);
+  color: var(--color-warning-soft-ink);
+}
+
+.rateBadge {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-warning-soft);
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-soft-ink);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.iconTile {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-primary-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.sectionDescription {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  color: var(--color-text);
+  font-size: 11px;
+}
+
+.progressLabel strong {
+  color: var(--color-primary);
+}
+
+.progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  margin-top: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  appearance: none;
+  background: var(--color-primary-soft);
+}
+
+.progress::-webkit-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+}
+
+.progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-warning));
+  box-shadow: var(--shadow-button);
+}
+
+.progress::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-warning));
+  box-shadow: var(--shadow-button);
+}
+
+.eligibilityReady,
+.eligibilityPending {
+  min-height: 36px;
+  margin: var(--space-3) 0 0;
+  color: var(--color-success);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.eligibilityPending {
+  color: var(--color-muted);
+}
+
+.withdrawButton {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(110deg, var(--color-primary), var(--color-primary-dark));
+  box-shadow: var(--shadow-button);
+  color: var(--color-on-primary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.withdrawButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.withdrawButton:disabled {
+  border-color: var(--color-border);
+  background: var(--color-background);
+  box-shadow: none;
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.demoNote {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.historyLink {
+  padding: 0 var(--space-3);
+}
+
+.earningsList {
+  display: grid;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.earning {
+  display: flex;
+  min-width: 0;
+  min-height: 64px;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.earning:last-child {
+  border-bottom: 0;
+}
+
+.earningCoin {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  object-fit: contain;
+}
+
+.earningCopy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-half);
+}
+
+.earningCopy strong {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.earningCopy span {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.earningAmount {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-success);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .contentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .earnLink {
+    width: 100%;
+  }
+
+  .balanceCard {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .card {
+    padding: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+
+  .withdrawButton {
+    transition: none;
+  }
+}

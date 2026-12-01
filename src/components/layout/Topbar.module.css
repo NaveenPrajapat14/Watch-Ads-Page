@@ -41,6 +41,11 @@
   gap: var(--space-3-75);
 }
 
+.notificationWrap {
+  position: relative;
+  flex: none;
+}
+
 .menuButton,
 .notification,
 .avatar {
@@ -92,7 +97,7 @@
 
 .balancePill {
   display: flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   gap: var(--space-2);
   padding: 0 var(--space-3-25);
@@ -102,7 +107,13 @@
   color: var(--color-ink);
   font-size: 12px;
   font-weight: 750;
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.balancePill:hover {
+  border-color: var(--color-primary-soft);
+  background: var(--color-primary-tint);
 }
 
 .coin {
@@ -135,9 +146,86 @@
   color: var(--color-on-primary);
   font-size: 11px;
   font-weight: 800;
+  text-decoration: none;
 }
 
-@media (max-width: 1023px) {
+.notificationPanel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: min(360px, calc(100vw - var(--space-8)));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
+  backdrop-filter: blur(20px);
+}
+
+.notificationHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notificationTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.notificationCount {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.notificationList {
+  display: grid;
+  max-height: min(360px, 60vh);
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notificationItem {
+  display: grid;
+  min-height: 76px;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.notificationItem:hover {
+  background: var(--color-primary-tint);
+}
+
+.notificationItemTitle {
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.notificationMessage {
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.notificationTime {
+  color: var(--color-primary);
+  font-size: 9px;
+}
+
+@media (max-width: 1024px) {
   .menuButton {
     display: inline-grid;
   }
@@ -170,7 +258,7 @@
   }
 
   .balancePill {
-    min-height: 35px;
+    min-height: 44px;
     gap: var(--space-1-25);
     padding: 0 var(--space-2);
     font-size: 10px;
@@ -211,5 +299,9 @@
 
   .actions {
     gap: 0;
+  }
+
+  .notificationPanel {
+    right: calc(0px - var(--space-5));
   }
 }

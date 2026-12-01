@@ -11,6 +11,7 @@
     radial-gradient(ellipse at 86% 20%, var(--color-warning-soft), transparent 37%),
     var(--color-surface);
   box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
 }
 
 .iconCircle {
@@ -26,7 +27,12 @@
   color: var(--color-warning-soft-ink);
 }
 
-.giftIcon {
+.giftImage {
+  display: block;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 14px var(--color-warning-soft));
   animation: giftFloat 4.8s ease-in-out infinite;
 }
 
@@ -62,7 +68,7 @@
 
 .backLink {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   margin-top: var(--space-6);
@@ -92,7 +98,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .giftIcon {
+  .giftImage {
     animation: none;
   }
 

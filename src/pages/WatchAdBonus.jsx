@@ -1,5 +1,6 @@
-import { Gift, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { gift } from '../assets/index.js'
 import { ROUTES } from '../utils/constants.js'
 import styles from './WatchAdBonus.module.css'
 
@@ -8,7 +9,15 @@ function WatchAdBonus() {
   return (
     <section aria-labelledby="bonus-page-title" className={styles.placeholder}>
       <span aria-hidden="true" className={styles.iconCircle}>
-        <Gift className={styles.giftIcon} size={29} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className={styles.giftImage}
+          height="768"
+          loading="lazy"
+          src={gift}
+          width="768"
+        />
         <Sparkles className={styles.sparkle} size={15} />
       </span>
       <span className={styles.eyebrow}>SPECIAL OFFERS</span>

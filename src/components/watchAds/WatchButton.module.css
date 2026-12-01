@@ -2,7 +2,7 @@
   position: relative;
   display: inline-flex;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
@@ -18,11 +18,15 @@
   transition: background 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.status_available:hover {
-  transform: translateY(-2px);
+.status_available {
   background: linear-gradient(110deg, var(--color-primary), var(--color-primary-dark));
   box-shadow: var(--shadow-button);
   color: var(--color-on-primary);
+}
+
+.status_available:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .icon {

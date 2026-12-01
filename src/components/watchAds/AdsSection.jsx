@@ -19,7 +19,7 @@ function AdsSection({
   const allWatched = ads.length > 0 && ads.every((ad) => ad.status === 'completed')
 
   return (
-    <section aria-labelledby="available-ads-title" className={styles.section}>
+    <section aria-labelledby="available-ads-title" className={styles.section} id="available-ads">
       <div className={styles.header}>
         <div className={styles.heading}>
           <h2 className={styles.title} id="available-ads-title">Available Ads</h2>
@@ -76,6 +76,10 @@ AdsSection.propTypes = {
     limitedTime: PropTypes.bool.isRequired,
     theme: PropTypes.oneOf(['purple', 'green', 'orange', 'blue', 'teal', 'violet']).isRequired,
     icon: PropTypes.string.isRequired,
+    image: PropTypes.string,
+    imageAlt: PropTypes.string,
+    imageWidth: PropTypes.number,
+    imageHeight: PropTypes.number,
   })).isRequired,
   isLoading: PropTypes.bool.isRequired,
   availableCount: PropTypes.number.isRequired,

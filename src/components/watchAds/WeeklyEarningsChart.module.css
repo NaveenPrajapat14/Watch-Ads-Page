@@ -67,7 +67,7 @@
 }
 
 .bar {
-  fill: var(--color-primary-soft);
+  fill: url(#weekly-bar-gradient);
   transform-box: fill-box;
   transform-origin: center bottom;
   transform: scaleY(0);
@@ -75,7 +75,24 @@
 }
 
 .todayBar {
-  fill: var(--color-primary);
+  fill: url(#weekly-current-gradient);
+  filter: drop-shadow(0 0 7px var(--color-primary-glow));
+}
+
+.barGradientStart {
+  stop-color: var(--color-primary);
+}
+
+.barGradientEnd {
+  stop-color: var(--color-primary-dark);
+}
+
+.currentGradientStart {
+  stop-color: var(--color-warning);
+}
+
+.currentGradientEnd {
+  stop-color: var(--color-primary);
 }
 
 .barVisible {

@@ -34,10 +34,14 @@
   z-index: 100;
   top: var(--space-3);
   left: var(--space-3);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-xs);
   background: var(--color-surface);
   box-shadow: var(--shadow-popover);
+  backdrop-filter: blur(18px);
   color: var(--color-primary);
   font-weight: 750;
   transform: translateY(calc(0px - var(--space-16)));
@@ -47,7 +51,7 @@
   transform: translateY(0);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .workspace {
     margin-left: 0;
   }

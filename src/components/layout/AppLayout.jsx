@@ -23,7 +23,7 @@ function AppLayout() {
         <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
         {sidebarOpen && (
           <button
-            aria-label="Close navigation menu"
+            aria-hidden="true"
             className={styles.backdrop}
             onClick={closeSidebar}
             tabIndex={-1}

@@ -1,4 +1,5 @@
 .card {
+  position: relative;
   min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
@@ -21,6 +22,54 @@
   gap: var(--space-3);
 }
 
+.headerWithGoal {
+  padding-right: var(--space-12);
+}
+
+.goalRing {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.goalRing svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.goalRingTrack,
+.goalRingValue {
+  fill: none;
+  stroke-width: 4;
+}
+
+.goalRingTrack {
+  stroke: var(--color-primary-soft);
+}
+
+.goalRingValue {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px var(--color-primary-glow));
+  transition: stroke-dashoffset 700ms ease;
+}
+
+.goalPercent {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  font-size: 9px;
+  font-weight: 800;
+}
+
 .iconCircle {
   display: grid;
   width: 40px;
@@ -28,25 +77,35 @@
   flex: none;
   place-items: center;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+
+.iconImage {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px var(--color-warning-soft));
 }
 
 .tone_green {
-  background: var(--color-success-soft);
+  background: linear-gradient(145deg, var(--color-success-soft), var(--color-surface-raised));
   color: var(--color-success);
 }
 
 .tone_gold {
-  background: var(--color-warning-soft);
+  background: linear-gradient(145deg, var(--color-warning-soft), var(--color-surface-raised));
   color: var(--color-warning-soft-ink);
 }
 
 .tone_purple {
-  background: var(--color-primary-soft);
+  background: linear-gradient(145deg, var(--color-primary-soft), var(--color-surface-raised));
   color: var(--color-primary);
 }
 
 .tone_blue {
-  background: var(--color-info-soft);
+  background: linear-gradient(145deg, var(--color-info-soft), var(--color-surface-raised));
   color: var(--color-info);
 }
 
@@ -76,6 +135,13 @@
 }
 
 .subText {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
   min-height: 17px;
   margin: 0;
   font-size: 10px;
@@ -83,19 +149,28 @@
 }
 
 .sub_positive {
+  border-color: var(--color-success-soft);
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
 .sub_neutral {
+  background: var(--color-surface-raised);
   color: var(--color-muted);
 }
 
 .sub_cta {
+  border-color: var(--color-primary-soft);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card {
+    transition: none;
+  }
+
+  .goalRingValue {
     transition: none;
   }
 }

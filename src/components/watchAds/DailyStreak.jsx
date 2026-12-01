@@ -1,4 +1,5 @@
-import { Flame, Gift } from 'lucide-react'
+import { Flame } from 'lucide-react'
+import { gift } from '../../assets/index.js'
 import useCountUp from '../../hooks/useCountUp.js'
 import { streakData, userSummary } from '../../data/dummyData.js'
 import styles from './DailyStreak.module.css'
@@ -26,9 +27,16 @@ function DailyStreak() {
           </span>
           <h2 className={styles.title} id="daily-streak-title">Daily Streak</h2>
         </div>
-        <span aria-hidden="true" className={styles.giftCircle}>
-          <Gift className={styles.giftIcon} size={25} strokeWidth={1.7} />
-        </span>
+        <div className={styles.giftCircle}>
+          <img
+            alt="Purple reward gift with a golden bow"
+            className={styles.giftImage}
+            height="768"
+            loading="lazy"
+            src={gift}
+            width="768"
+          />
+        </div>
       </header>
 
       <div className={styles.streakValue}>

@@ -1,3 +1,14 @@
+import {
+  adDriveEz,
+  adFinverse,
+  adMelody,
+  adSafenet,
+  adShopjoy,
+  adStridex,
+  stepEarn,
+  stepWatch,
+  stepWithdraw,
+} from '../assets/index.js'
 import { ROUTES } from '../utils/constants.js'
 
 /** Summary values shown across the rewards dashboard. */
@@ -22,6 +33,34 @@ export const statsTrends = {
   weeklyVsLastWeek: 18,
 }
 
+/** Sample notification items linked to relevant in-app pages. */
+export const notifications = [
+  {
+    id: 'notification-finverse',
+    title: 'Reward earned',
+    message: '38 VEs from FinVerse Pro were added to your wallet.',
+    time: '16 minutes ago',
+    route: ROUTES.history,
+    unread: true,
+  },
+  {
+    id: 'notification-streak',
+    title: 'Your streak is active',
+    message: 'You are on a 7-day earning streak. Keep it going!',
+    time: 'Today',
+    route: ROUTES.watchAds,
+    unread: false,
+  },
+  {
+    id: 'notification-bonus',
+    title: 'Bonus rewards are waiting',
+    message: 'Explore upcoming special offers and earn more VEs.',
+    time: 'Today',
+    route: ROUTES.watchAdBonus,
+    unread: false,
+  },
+]
+
 /** Sample advertisements available for the Watch Ads experience. */
 export const ads = [
   {
@@ -34,7 +73,10 @@ export const ads = [
     sponsored: true,
     limitedTime: false,
     theme: 'purple',
-    icon: 'Smartphone',
+    image: adFinverse,
+    imageAlt: 'FinVerse Pro finance dashboard displayed on a glowing smartphone',
+    imageWidth: 768,
+    imageHeight: 768,
   },
   {
     id: 'stridex',
@@ -46,7 +88,10 @@ export const ads = [
     sponsored: true,
     limitedTime: false,
     theme: 'green',
-    icon: 'Footprints',
+    image: adStridex,
+    imageAlt: 'Neon green StrideX athletic sneaker',
+    imageWidth: 768,
+    imageHeight: 768,
   },
   {
     id: 'melody-beats',
@@ -58,7 +103,10 @@ export const ads = [
     sponsored: true,
     limitedTime: true,
     theme: 'orange',
-    icon: 'Headphones',
+    image: adMelody,
+    imageAlt: 'Black and orange Melody Beats headphones',
+    imageWidth: 768,
+    imageHeight: 768,
   },
   {
     id: 'driveez',
@@ -70,7 +118,10 @@ export const ads = [
     sponsored: true,
     limitedTime: false,
     theme: 'blue',
-    icon: 'Car',
+    image: adDriveEz,
+    imageAlt: 'Silver DriveEZ sedan render',
+    imageWidth: 1152,
+    imageHeight: 768,
   },
   {
     id: 'safenet',
@@ -82,7 +133,10 @@ export const ads = [
     sponsored: true,
     limitedTime: false,
     theme: 'teal',
-    icon: 'ShieldCheck',
+    image: adSafenet,
+    imageAlt: 'Blue and green SafeNet VPN shield with a checkmark',
+    imageWidth: 768,
+    imageHeight: 768,
   },
   {
     id: 'shopjoy',
@@ -94,7 +148,10 @@ export const ads = [
     sponsored: true,
     limitedTime: false,
     theme: 'violet',
-    icon: 'Gift',
+    image: adShopjoy,
+    imageAlt: 'Purple 3D gift box with a golden bow for ShopJoy',
+    imageWidth: 768,
+    imageHeight: 768,
   },
 ]
 
@@ -131,19 +188,28 @@ export const howItWorksSteps = [
     id: 'watch',
     title: 'Watch',
     description: 'Watch short ads and complete the timer.',
-    icon: 'Play',
+    image: stepWatch,
+    imageAlt: 'Purple play button surrounded by gold sparks',
+    imageWidth: 768,
+    imageHeight: 768,
   },
   {
     id: 'earn',
     title: 'Earn',
     description: 'Earn VEs instantly after completing the ad.',
-    icon: 'Coins',
+    image: stepEarn,
+    imageAlt: 'Golden VE coin with a rising purple arrow',
+    imageWidth: 768,
+    imageHeight: 768,
   },
   {
     id: 'withdraw',
     title: 'Withdraw',
     description: 'Convert your VEs to real cash and withdraw to your bank.',
-    icon: 'Banknote',
+    image: stepWithdraw,
+    imageAlt: 'VE coins and cash-out withdrawal illustration',
+    imageWidth: 768,
+    imageHeight: 768,
   },
 ]
 

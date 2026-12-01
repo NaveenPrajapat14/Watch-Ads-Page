@@ -3,19 +3,24 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-5);
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px);
+  animation: cardEnter 420ms ease both;
   transition: box-shadow 180ms ease, transform 180ms ease;
 }
 
 .interactive:hover {
   transform: translateY(-4px);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(125deg, var(--color-primary), var(--color-warning), var(--color-success)) border-box;
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -28,7 +33,7 @@
   min-width: 0;
   grid-template-columns: 88px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding-top: var(--space-2);
 }
 
@@ -81,18 +86,26 @@
   opacity: 0.2;
 }
 
-.adIcon {
-  filter: drop-shadow(var(--shadow-button));
+.productImage {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px var(--color-primary-glow));
 }
 
 .sponsored {
   position: absolute;
+  z-index: 1;
   top: var(--space-2);
   left: var(--space-2);
   padding: var(--space-one-quarter) var(--space-1-5);
-  border: 1px solid var(--color-on-primary);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   color: var(--color-text);
   font-size: 8px;
   font-weight: 700;
@@ -126,10 +139,14 @@
 }
 
 .duration {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
   color: var(--color-muted);
   font-size: 10px;
 }
@@ -145,6 +162,7 @@
 .rewardBadge {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-warning-soft);
   border-radius: var(--radius-pill);
@@ -156,10 +174,22 @@
   white-space: nowrap;
 }
 
+.rewardCoin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px var(--color-warning-soft));
+}
+
 .status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
   color: var(--color-muted);
   font-size: 9px;
   font-weight: 650;
@@ -176,10 +206,14 @@
 
 .status_available,
 .status_completed {
+  border-color: var(--color-success-soft);
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
 .status_watching {
+  border-color: var(--color-primary-soft);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
@@ -188,6 +222,7 @@
 }
 
 .status_disabled {
+  background: var(--color-background);
   color: var(--color-muted);
 }
 
@@ -218,6 +253,15 @@
   50% {
     opacity: 0.45;
     transform: scale(0.75);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
