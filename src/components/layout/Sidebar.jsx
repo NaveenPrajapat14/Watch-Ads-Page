@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { FiArrowUpRight } from 'react-icons/fi'
+import { logoLockup, premiumCrown } from '../../assets/index.js'
 import { ROUTES } from '../../utils/constants.js'
 import styles from './Sidebar.module.css'
 
@@ -76,8 +77,16 @@ function Sidebar({ isOpen, onClose }) {
     >
       <div className={styles.brandRow}>
         <NavLink aria-label="VELOOP home" className={styles.brand} to="/">
-          <img alt="" className={styles.brandMark} height="35" src="/favicon.svg" width="35" />
-          <span className={styles.brandName}>VELOOP</span>
+          <span className={styles.brandCrop}>
+            <img
+              alt=""
+              aria-hidden="true"
+              className={styles.brandLockup}
+              height="768"
+              src={logoLockup}
+              width="1536"
+            />
+          </span>
         </NavLink>
         <button
           aria-label="Close navigation menu"
@@ -113,7 +122,13 @@ function Sidebar({ isOpen, onClose }) {
       <footer className={styles.sidebarBottom}>
         <div className={styles.premiumCard}>
           <span aria-hidden="true" className={styles.premiumIcon}>
-            <Gift size={18} />
+            <img
+              alt=""
+              className={styles.premiumImage}
+              height="30"
+              src={premiumCrown}
+              width="30"
+            />
           </span>
           <p className={styles.premiumTitle}>Go Premium</p>
           <p className={styles.premiumText}>Unlock more ways to earn every day.</p>

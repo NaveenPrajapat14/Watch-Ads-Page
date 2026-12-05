@@ -13,13 +13,13 @@
 
 .label {
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--font-size-body-large);
   font-weight: 700;
 }
 
 .values {
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: var(--font-size-body);
   font-weight: 750;
   white-space: nowrap;
 }

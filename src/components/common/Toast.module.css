@@ -4,7 +4,7 @@
   right: calc(var(--space-5) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   display: flex;
-  max-width: min(390px, calc(100vw - var(--space-8)));
+  max-width: min(390px, calc(100vw - var(--space-7)));
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
@@ -14,7 +14,7 @@
   box-shadow: var(--shadow-popover);
   backdrop-filter: blur(18px);
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: var(--font-size-body);
   animation: toastEnter 220ms ease both;
 }
 

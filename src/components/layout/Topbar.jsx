@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Menu } from 'lucide-react'
+import { Bell, Menu, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { coin } from '../../assets/index.js'
 import { notifications } from '../../data/dummyData.js'
 import { ROUTES, VE_LABEL } from '../../utils/constants.js'
 import { formatNumber } from '../../utils/formatters.js'
@@ -120,11 +121,12 @@ function Topbar({ onMenuClick, isMenuOpen, menuButtonRef }) {
           className={styles.balancePill}
           to={ROUTES.wallet}
         >
-          <span aria-hidden="true" className={styles.coin}>V</span>
+          <img alt="" aria-hidden="true" className={styles.coin} height="20" src={coin} width="20" />
           <span>{formatNumber(balance)} <span className={styles.balanceUnit}>{VE_LABEL}</span></span>
         </Link>
         <Link aria-label="Open profile" className={styles.avatar} to={ROUTES.profile}>
-          SM
+          <span className={styles.avatarInitials}>SM</span>
+          <UserRound aria-hidden="true" className={styles.avatarIcon} size={17} />
         </Link>
       </div>
     </header>

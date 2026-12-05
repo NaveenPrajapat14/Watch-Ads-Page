@@ -1,11 +1,12 @@
 import PropTypes from 'prop-types'
-import { CheckCircle2, Inbox, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
+import { coin, infoShield } from '../../assets/index.js'
 import styles from './EmptyState.module.css'
 
 /** Shows an informative empty state when ads are unavailable or completed. */
 function EmptyState({ variant, onRefresh }) {
   const isAllWatched = variant === 'allWatched'
-  const Illustration = isAllWatched ? CheckCircle2 : Inbox
+  const illustration = isAllWatched ? coin : infoShield
 
   return (
     <section
@@ -13,7 +14,14 @@ function EmptyState({ variant, onRefresh }) {
       className={`${styles.emptyState} ${isAllWatched ? styles.celebration : ''}`}
     >
       <span className={styles.illustrationCircle}>
-        <Illustration aria-hidden="true" size={29} strokeWidth={1.8} />
+        <img
+          alt={isAllWatched ? 'VE coin' : 'Information shield'}
+          className={styles.illustrationImage}
+          height="48"
+          loading="lazy"
+          src={illustration}
+          width="48"
+        />
       </span>
       <h3 className={styles.title} id="ads-empty-title">
         {isAllWatched ? "You've watched every ad for now!" : 'No ads available right now'}

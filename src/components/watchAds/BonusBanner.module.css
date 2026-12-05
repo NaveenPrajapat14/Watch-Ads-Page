@@ -2,10 +2,10 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  gap: var(--card-gap);
+  padding: var(--card-padding);
   border: 1px solid var(--color-warning-soft);
-  border-radius: var(--radius-md);
+  border-radius: var(--card-radius);
   background: linear-gradient(110deg, var(--color-warning-soft), var(--color-surface) 72%);
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px);
@@ -64,13 +64,13 @@
 
 .title {
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--font-size-body-large);
   font-weight: 760;
 }
 
 .description {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: var(--font-size-caption);
 }
 
 .cta {
@@ -84,7 +84,7 @@
   border-radius: var(--radius-xs);
   background: var(--color-warning);
   color: var(--color-warning-ink);
-  font-size: 10px;
+  font-size: var(--font-size-caption);
   font-weight: 750;
   transition: background 150ms ease;
 }
@@ -95,8 +95,8 @@
 
 @media (max-width: 480px) {
   .banner {
-    gap: var(--space-3);
-    padding: var(--space-4);
+    gap: var(--card-gap);
+    padding: var(--card-padding);
   }
 
   .iconCircle {
@@ -107,7 +107,7 @@
   .cta {
     min-height: 44px;
     padding: 0 var(--space-2);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
   }
 }
 

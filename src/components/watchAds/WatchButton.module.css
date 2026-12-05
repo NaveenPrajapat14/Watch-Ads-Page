@@ -13,7 +13,7 @@
   background: var(--color-primary-tint);
   color: var(--color-primary);
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--font-size-body-small);
   font-weight: 750;
   transition: background 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
 }
@@ -35,7 +35,7 @@
 }
 
 .status_available:hover .icon {
-  transform: translateX(var(--space-half));
+  transform: translateX(var(--space-1));
 }
 
 .status_watching {

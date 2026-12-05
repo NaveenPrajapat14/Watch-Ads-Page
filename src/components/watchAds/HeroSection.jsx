@@ -39,7 +39,7 @@ function HeroSection({ todayEarnings, dailyGoal }) {
           alt="Purple video player surrounded by glowing VE coins and golden sparkles"
           className={styles.illustration}
           height="768"
-          loading="lazy"
+          loading="eager"
           src={heroIllustration}
           width="1152"
         />

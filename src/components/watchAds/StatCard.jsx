@@ -30,7 +30,7 @@ function StatCard({
 
   return (
     <article className={styles.card} ref={cardRef}>
-      <div className={`${styles.cardHeader} ${goalProgress ? styles.headerWithGoal : ''}`}>
+      <div className={styles.cardHeader}>
         <span className={`${styles.iconCircle} ${styles[`tone_${iconTone}`]}`}>
           {iconImage ? (
             <img
@@ -71,8 +71,8 @@ function StatCard({
         </div>
       )}
       <p className={styles.value}>
-        {formatNumber(count)}
-        {suffix && <span className={styles.suffix}> {suffix}</span>}
+        <span className={styles.valueNumber}>{formatNumber(count)}</span>
+        {suffix && <span className={styles.suffix}>{suffix}</span>}
       </p>
       <p className={`${styles.subText} ${styles[`sub_${subTone}`]}`}>{subText}</p>
     </article>

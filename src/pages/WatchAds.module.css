@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--section-gap);
   animation: pageFadeIn 500ms ease both;
 }
 

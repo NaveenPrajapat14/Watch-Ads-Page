@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ChevronDown, ShieldCheck } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { infoShield } from '../../assets/index.js'
 import styles from './InfoBanner.module.css'
 
 const rewardFacts = [
@@ -15,7 +16,14 @@ function InfoBanner() {
   return (
     <section aria-labelledby="info-title" className={styles.banner}>
       <div className={styles.iconCircle}>
-        <ShieldCheck aria-hidden="true" size={22} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className={styles.iconImage}
+          height="32"
+          src={infoShield}
+          width="32"
+        />
       </div>
       <div className={styles.message}>
         <h2 className={styles.title} id="info-title">Your VEs. Your Rewards.</h2>

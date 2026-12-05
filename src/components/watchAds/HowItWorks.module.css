@@ -1,7 +1,7 @@
 .card {
-  padding: var(--space-6);
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--card-radius);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px);
@@ -18,7 +18,7 @@
 .title {
   margin: 0;
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: var(--font-size-heading-small);
   font-weight: 760;
 }
 
@@ -32,7 +32,7 @@
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-xs);
   color: var(--color-primary);
-  font-size: 10px;
+  font-size: var(--font-size-caption);
   font-weight: 750;
   white-space: nowrap;
   transition: background 150ms ease, color 150ms ease, transform 150ms ease;
@@ -47,7 +47,7 @@
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: var(--card-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -57,13 +57,13 @@
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: 148px;
+  min-height: var(--card-min-height-standard);
   grid-template-columns: 72px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--card-gap);
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--card-radius);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px);
@@ -101,7 +101,7 @@
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
   box-shadow: var(--shadow-button);
   color: var(--color-on-primary);
-  font-size: 11px;
+  font-size: var(--font-size-body-small);
   font-weight: 800;
 }
 
@@ -120,22 +120,18 @@
 .stepTitle {
   margin: 0;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--font-size-body-large);
   font-weight: 750;
 }
 
 .description {
   margin: var(--space-2) 0 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-body-small);
   line-height: 1.55;
 }
 
 @media (max-width: 1023px) {
-  .card {
-    padding: var(--space-5);
-  }
-
   .steps {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
@@ -165,8 +161,8 @@
   .step {
     min-height: 128px;
     grid-template-columns: 60px minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: var(--space-4);
+    gap: var(--card-gap);
+    padding: var(--card-padding);
   }
 
   .stepImage {

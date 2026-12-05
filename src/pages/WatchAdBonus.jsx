@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { gift } from '../assets/index.js'
+import { giftPinkBow } from '../assets/index.js'
 import { ROUTES } from '../utils/constants.js'
 import styles from './WatchAdBonus.module.css'
 
@@ -15,7 +15,7 @@ function WatchAdBonus() {
           className={styles.giftImage}
           height="768"
           loading="lazy"
-          src={gift}
+          src={giftPinkBow}
           width="768"
         />
         <Sparkles className={styles.sparkle} size={15} />
