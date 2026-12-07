@@ -6,7 +6,7 @@ import ProgressBar from './ProgressBar.jsx'
 import styles from './HeroSection.module.css'
 
 /** Introduces the VE rewards program and showcases daily goal progress. */
-function HeroSection({ todayEarnings, dailyGoal }) {
+function HeroSection({ todayEarnings, dailyGoal, dailyProgress, remainingAds }) {
   return (
     <section aria-labelledby="hero-title" className={styles.hero}>
       <div className={styles.copy}>
@@ -23,15 +23,26 @@ function HeroSection({ todayEarnings, dailyGoal }) {
           <ProgressBar
             label="Daily Earnings Progress"
             max={dailyGoal}
+            progressPercent={dailyProgress * 100}
             showValues
             value={todayEarnings}
           />
-          <p className={styles.helperText}>Keep going! You&apos;re so close to your daily goal.</p>
+          <p className={styles.helperText}>
+            {remainingAds > 0
+              ? 'Keep going! You’re so close to your daily goal.'
+              : 'You’ve reached today’s ad limit. New ads unlock after midnight.'}
+          </p>
         </div>
-        <a className={styles.startButton} href="#available-ads">
-          Start Watching
-          <ArrowDown aria-hidden="true" size={17} />
-        </a>
+        {remainingAds > 0 ? (
+          <a className={styles.startButton} href="#available-ads">
+            Start Watching
+            <ArrowDown aria-hidden="true" size={17} />
+          </a>
+        ) : (
+          <span aria-disabled="true" className={`${styles.startButton} ${styles.startButtonDisabled}`} role="status">
+            Daily limit reached
+          </span>
+        )}
       </div>
 
       <div className={styles.artwork}>
@@ -55,6 +66,8 @@ function HeroSection({ todayEarnings, dailyGoal }) {
 HeroSection.propTypes = {
   todayEarnings: PropTypes.number.isRequired,
   dailyGoal: PropTypes.number.isRequired,
+  dailyProgress: PropTypes.number.isRequired,
+  remainingAds: PropTypes.number.isRequired,
 }
 
 export default HeroSection

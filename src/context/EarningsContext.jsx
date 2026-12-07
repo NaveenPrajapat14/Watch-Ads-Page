@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-/** Shares the single dummy earnings state between the page and app chrome. */
+/** Shares the persistent ledger and its selector-derived values across the app. */
 const EarningsContext = createContext(null)
 
 export default EarningsContext

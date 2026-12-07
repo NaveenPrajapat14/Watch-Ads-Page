@@ -294,54 +294,6 @@
   list-style: none;
 }
 
-.earning {
-  display: flex;
-  min-width: 0;
-  min-height: 64px;
-  align-items: center;
-  gap: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.earning:last-child {
-  border-bottom: 0;
-}
-
-.earningCoin {
-  display: block;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  object-fit: contain;
-}
-
-.earningCopy {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-1);
-}
-
-.earningCopy strong {
-  overflow: hidden;
-  color: var(--color-ink);
-  font-size: var(--font-size-body-small);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.earningCopy span {
-  color: var(--color-muted);
-  font-size: var(--font-size-caption);
-}
-
-.earningAmount {
-  flex: none;
-  margin-left: auto;
-  color: var(--color-success);
-  font-size: var(--font-size-body-small);
-  white-space: nowrap;
-}
-
 @keyframes pageFadeIn {
   from {
     opacity: 0;

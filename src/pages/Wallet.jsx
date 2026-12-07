@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowDownToLine, ArrowUpRight, Landmark } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Toast from '../components/common/Toast.jsx'
+import TransactionItem from '../components/common/TransactionItem.jsx'
 import { coin } from '../assets/index.js'
 import { useEarnings } from '../hooks/useEarnings.js'
 import { MINIMUM_WITHDRAWAL_VES, ROUTES, VE_TO_RUPEE_RATE, VE_LABEL } from '../utils/constants.js'
@@ -16,7 +17,7 @@ const rupeeFormatter = new Intl.NumberFormat('en-IN', {
 
 /** Shows the live VE balance, minimum withdrawal progress, and recent earnings. */
 function Wallet() {
-  const { balance, recentEarnings, withdrawBalance } = useEarnings()
+  const { balance, recentEarnings } = useEarnings()
   const [toast, setToast] = useState(null)
   const eligibleToWithdraw = balance >= MINIMUM_WITHDRAWAL_VES
   const progress = getProgressPercent(balance, MINIMUM_WITHDRAWAL_VES)
@@ -24,7 +25,6 @@ function Wallet() {
 
   const handleWithdraw = () => {
     if (!eligibleToWithdraw) return
-    withdrawBalance()
     setToast({
       id: Date.now(),
       message: `Demo withdrawal request for ${rupeeFormatter.format(rupeeValue)} submitted.`,
@@ -108,15 +108,8 @@ function Wallet() {
             <Link className={styles.historyLink} to={ROUTES.history}>View all</Link>
           </div>
           <ul className={styles.earningsList}>
-            {recentEarnings.map((earning) => (
-              <li className={styles.earning} key={earning.id}>
-                <img alt="" className={styles.earningCoin} height="28" loading="lazy" src={coin} width="28" />
-                <span className={styles.earningCopy}>
-                  <strong>{earning.title}</strong>
-                  <span>{earning.timeAgo}</span>
-                </span>
-                <strong className={styles.earningAmount}>+{formatNumber(earning.reward)} {VE_LABEL}</strong>
-              </li>
+            {recentEarnings.map((transaction) => (
+              <TransactionItem key={transaction.id} transaction={transaction} />
             ))}
           </ul>
         </section>

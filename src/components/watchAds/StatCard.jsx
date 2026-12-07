@@ -23,8 +23,8 @@ function StatCard({
   const cardRef = useRef(null)
   const isInView = useInView(cardRef)
   const count = useCountUp(isInView ? value : 0)
-  const goalPercent = goalProgress?.max > 0
-    ? Math.min(100, Math.max(0, Math.round((goalProgress.value / goalProgress.max) * 100)))
+  const goalPercent = goalProgress
+    ? Math.min(100, Math.max(0, Math.round(goalProgress.percent)))
     : 0
   const goalRingOffset = goalRingCircumference * (1 - goalPercent / 100)
 
@@ -90,8 +90,7 @@ StatCard.propTypes = {
   subText: PropTypes.string.isRequired,
   subTone: PropTypes.oneOf(['positive', 'neutral', 'cta']).isRequired,
   goalProgress: PropTypes.shape({
-    value: PropTypes.number.isRequired,
-    max: PropTypes.number.isRequired,
+    percent: PropTypes.number.isRequired,
   }),
 }
 

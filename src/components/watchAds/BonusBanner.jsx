@@ -1,16 +1,24 @@
 import { Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { gift } from '../../assets/index.js'
-import { bonusBanner } from '../../data/dummyData.js'
+import { useEarnings } from '../../hooks/useEarnings.js'
+import { getClaimableBonusCount } from '../../utils/bonusRewards.js'
+import { ROUTES } from '../../utils/constants.js'
 import styles from './BonusBanner.module.css'
 
-/** Links the user to the upcoming bonus rewards offers. */
+/** Shows the number of claimable bonuses and links to their eligibility details. */
 function BonusBanner() {
+  const earnings = useEarnings()
+  const claimableCount = getClaimableBonusCount(earnings)
+  const description = claimableCount === 0
+    ? 'Complete the requirements to unlock extra VEs.'
+    : `${claimableCount} ${claimableCount === 1 ? 'bonus is' : 'bonuses are'} ready to claim.`
+
   return (
     <Link
-      aria-label={`${bonusBanner.title} ${bonusBanner.cta}`}
+      aria-label={`Bonus Rewards. ${description} View bonuses.`}
       className={styles.banner}
-      to={bonusBanner.route}
+      to={ROUTES.watchAdBonus}
     >
       <span aria-hidden="true" className={styles.iconCircle}>
         <img
@@ -25,10 +33,12 @@ function BonusBanner() {
         <Sparkles className={styles.sparkle} size={13} />
       </span>
       <span className={styles.copy}>
-        <span className={styles.title}>{bonusBanner.title}</span>
-        <span className={styles.description}>{bonusBanner.text}</span>
+        <span className={styles.title}>Bonus Rewards</span>
+        <span className={styles.description}>{description}</span>
       </span>
-      <span className={styles.cta}>{bonusBanner.cta}</span>
+      <span className={styles.cta}>
+        {claimableCount > 0 ? `Claim ${claimableCount} ${claimableCount === 1 ? 'bonus' : 'bonuses'}` : 'View Bonuses'}
+      </span>
     </Link>
   )
 }

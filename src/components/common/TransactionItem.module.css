@@ -1,0 +1,142 @@
+.item {
+  display: flex;
+  min-width: 0;
+  min-height: 64px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  animation: transactionEnter 280ms ease both;
+}
+
+.iconTile {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.ad {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.bonus {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-soft-ink);
+}
+
+.streak {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.title {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: var(--font-size-body-small);
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+}
+
+.typeLabel {
+  color: var(--color-text);
+  font-weight: 650;
+}
+
+.separator {
+  color: var(--color-muted);
+}
+
+.details time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amountStatus {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+.amount {
+  color: var(--color-success);
+  font-size: var(--font-size-body-small);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-micro);
+  font-weight: 750;
+  line-height: 1.4;
+  text-transform: capitalize;
+}
+
+.status_credited {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.statusDefault {
+  background: var(--color-input-bg);
+  color: var(--color-muted);
+}
+
+@keyframes transactionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(0px - var(--space-2)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 360px) {
+  .item {
+    gap: var(--space-2);
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .iconTile {
+    width: 36px;
+    height: 36px;
+  }
+
+  .amount {
+    font-size: var(--font-size-caption);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    animation: none;
+  }
+}

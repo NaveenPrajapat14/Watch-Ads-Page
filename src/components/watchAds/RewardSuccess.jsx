@@ -12,6 +12,7 @@ function RewardSuccess({
   todayEarnings,
   dailyGoal,
   remainingAds,
+  canWatchNext,
   onContinue,
   onWatchNext,
 }) {
@@ -75,7 +76,7 @@ function RewardSuccess({
         <button className={styles.continueButton} onClick={onContinue} type="button">
           Continue
         </button>
-        {remainingAds > 0 && (
+        {remainingAds > 0 && canWatchNext && (
           <button className={styles.nextButton} onClick={onWatchNext} type="button">
             Watch Next Ad
           </button>
@@ -91,6 +92,7 @@ RewardSuccess.propTypes = {
   todayEarnings: PropTypes.number.isRequired,
   dailyGoal: PropTypes.number.isRequired,
   remainingAds: PropTypes.number.isRequired,
+  canWatchNext: PropTypes.bool.isRequired,
   onContinue: PropTypes.func.isRequired,
   onWatchNext: PropTypes.func.isRequired,
 }

@@ -6,6 +6,8 @@ import styles from './EmptyState.module.css'
 /** Shows an informative empty state when ads are unavailable or completed. */
 function EmptyState({ variant, onRefresh }) {
   const isAllWatched = variant === 'allWatched'
+  const isDailyLimit = variant === 'dailyLimit'
+  const isLoadError = variant === 'loadError'
   const illustration = isAllWatched ? coin : infoShield
 
   return (
@@ -24,23 +26,35 @@ function EmptyState({ variant, onRefresh }) {
         />
       </span>
       <h3 className={styles.title} id="ads-empty-title">
-        {isAllWatched ? "You've watched every ad for now!" : 'No ads available right now'}
+        {isDailyLimit
+          ? 'Daily limit reached'
+          : isAllWatched
+            ? "You've watched every ad for now!"
+            : isLoadError
+              ? 'Ads could not be loaded'
+              : 'No ads available right now'}
       </h3>
       <p className={styles.description}>
-        {isAllWatched
-          ? 'Great job! New ads will appear soon. Your VEs are safely added to your balance.'
-          : 'New advertisements are added throughout the day. Check back soon to keep earning VEs.'}
+        {isDailyLimit
+          ? 'New ads unlock after midnight.'
+          : isAllWatched
+            ? 'Great job! Refresh to load another ad batch and keep earning VEs.'
+            : isLoadError
+              ? 'Something interrupted the ad list. Try again to reload your available advertisements.'
+              : 'New advertisements are added throughout the day. Check back soon to keep earning VEs.'}
       </p>
-      <button className={styles.refreshButton} onClick={onRefresh} type="button">
-        <RefreshCw aria-hidden="true" size={15} />
-        Refresh
-      </button>
+      {!isDailyLimit && (
+        <button className={styles.refreshButton} onClick={onRefresh} type="button">
+          <RefreshCw aria-hidden="true" size={15} />
+          {isLoadError ? 'Try again' : 'Refresh'}
+        </button>
+      )}
     </section>
   )
 }
 
 EmptyState.propTypes = {
-  variant: PropTypes.oneOf(['noAds', 'allWatched']).isRequired,
+  variant: PropTypes.oneOf(['noAds', 'allWatched', 'dailyLimit', 'loadError']).isRequired,
   onRefresh: PropTypes.func.isRequired,
 }
 

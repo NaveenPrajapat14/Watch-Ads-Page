@@ -1,9 +1,7 @@
-import { CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { coin } from '../../assets/index.js'
+import TransactionItem from '../common/TransactionItem.jsx'
 import { useEarnings } from '../../hooks/useEarnings.js'
-import { ROUTES, VE_LABEL } from '../../utils/constants.js'
-import { formatNumber } from '../../utils/formatters.js'
+import { ROUTES } from '../../utils/constants.js'
 import styles from './RecentEarnings.module.css'
 
 /** Lists the most recent VE rewards, including rewards earned this session. */
@@ -19,24 +17,8 @@ function RecentEarnings() {
 
       {recentEarnings.length > 0 ? (
         <ul className={styles.earningsList}>
-          {recentEarnings.map((earning, index) => (
-            <li
-              className={`${styles.earning} ${index === 0 ? styles.latest : ''}`}
-              key={earning.id}
-              title={`${earning.title}: +${formatNumber(earning.reward)} ${VE_LABEL}, ${earning.timeAgo}`}
-            >
-              <span aria-hidden="true" className={styles.checkIcon}>
-                <CheckCircle2 size={17} />
-              </span>
-              <span className={styles.itemText}>
-                <span className={styles.adTitle}>{earning.title}</span>
-                <span className={styles.timeAgo}>{earning.timeAgo}</span>
-              </span>
-              <strong className={styles.reward}>
-                <img alt="" height="18" loading="lazy" src={coin} width="18" />
-                +{formatNumber(earning.reward)} {VE_LABEL}
-              </strong>
-            </li>
+          {recentEarnings.map((transaction) => (
+            <TransactionItem key={transaction.id} transaction={transaction} />
           ))}
         </ul>
       ) : (

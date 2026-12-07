@@ -11,24 +11,31 @@ import StatsGrid from '../components/watchAds/StatsGrid.jsx'
 import AdsSection from '../components/watchAds/AdsSection.jsx'
 import { useEarnings } from '../hooks/useEarnings.js'
 import useAds from '../hooks/useAds.js'
+import { creditAdReward } from '../utils/creditAdReward.js'
 import styles from './WatchAds.module.css'
 
 /** Composes the dashboard sections and coordinates ad reward state. */
 function WatchAds() {
   const [selectedAd, setSelectedAd] = useState(null)
-  const [pendingToast, setPendingToast] = useState('')
   const [toast, setToast] = useState(null)
   const {
     balance,
     todayEarnings,
     lifetimeEarnings,
     adsWatchedToday,
+    remainingAds,
+    dailyAdLimit,
+    dailyProgress,
     dailyGoal,
+    adBatch,
+    dateKey,
     addReward,
+    setAdBatchId,
   } = useEarnings()
   const {
     ads,
     isLoading,
+    loadError,
     availableCount,
     activeAdId,
     refreshSeconds,
@@ -36,31 +43,50 @@ function WatchAds() {
     startAd,
     completeAd,
     cancelAd,
-  } = useAds({ pauseRefresh: Boolean(selectedAd) })
+  } = useAds({
+    batchId: adBatch.batchId,
+    completedInstanceIds: adBatch.completedInstanceIds,
+    dateKey,
+    onBatchChange: setAdBatchId,
+    pauseRefresh: Boolean(selectedAd),
+    remainingAds,
+  })
   const adsRef = useRef(ads)
   useEffect(() => {
     adsRef.current = ads
   }, [ads])
 
   const handleWatch = useCallback((id) => {
-    const ad = adsRef.current.find((candidate) => candidate.id === id && candidate.status === 'available')
+    const ad = adsRef.current.find((candidate) => (
+      candidate.instanceId === id && candidate.status === 'available'
+    ))
     if (ad) setSelectedAd(ad)
   }, [])
 
   const handleModalStart = useCallback((id) => startAd(id), [startAd])
-  const handleRewardComplete = useCallback((ad) => {
-    completeAd(ad.id)
-    addReward(ad)
-    setPendingToast(`+${ad.reward} VEs added to your wallet`)
+  const handleRewardComplete = useCallback(async (ad) => {
+    await creditAdReward(ad, addReward)
+    completeAd(ad.instanceId)
+    setToast({ id: Date.now(), message: `+${ad.reward} VEs added to your wallet` })
   }, [addReward, completeAd])
-  const handleLeave = useCallback((ad) => cancelAd(ad.id), [cancelAd])
+  const handleCreditError = useCallback((error, retry) => {
+    console.error('[VELOOP] Ad reward credit failed.', error)
+    setToast({
+      id: Date.now(),
+      message: 'Reward credit failed. Retry without watching the ad again.',
+      variant: 'error',
+      actionLabel: 'Retry',
+      onAction: () => {
+        setToast(null)
+        retry()
+      },
+    })
+  }, [])
+  const handleLeave = useCallback((ad) => cancelAd(ad.instanceId), [cancelAd])
   const handleModalClose = useCallback(() => {
     setSelectedAd(null)
-    if (pendingToast) {
-      setToast({ id: Date.now(), message: pendingToast })
-      setPendingToast('')
-    }
-  }, [pendingToast])
+  }, [])
+  const handleRetryStart = useCallback(() => setToast(null), [])
   const handleWatchNext = useCallback(() => {
     const nextAd = adsRef.current.find((ad) => ad.status === 'available')
     if (nextAd) setSelectedAd(nextAd)
@@ -70,14 +96,19 @@ function WatchAds() {
   return (
     <div className={styles.page}>
       <ScrollReveal>
-        <HeroSection dailyGoal={dailyGoal} todayEarnings={todayEarnings} />
+        <HeroSection
+          dailyGoal={dailyGoal}
+          dailyProgress={dailyProgress}
+          remainingAds={remainingAds}
+          todayEarnings={todayEarnings}
+        />
       </ScrollReveal>
       <ScrollReveal>
         <StatsGrid
           adsWatchedToday={adsWatchedToday}
-          availableCount={availableCount}
-          dailyGoal={dailyGoal}
           lifetimeEarnings={lifetimeEarnings}
+          remainingAds={remainingAds}
+          dailyProgress={dailyProgress}
           todayEarnings={todayEarnings}
         />
       </ScrollReveal>
@@ -88,9 +119,13 @@ function WatchAds() {
         <AdsSection
           activeAdId={activeAdId}
           ads={ads}
+          adsWatchedToday={adsWatchedToday}
           availableCount={availableCount}
+          dailyAdLimit={dailyAdLimit}
           isLoading={isLoading}
+          loadError={loadError}
           onWatch={handleWatch}
+          remainingAds={remainingAds}
           refresh={refresh}
           refreshSeconds={refreshSeconds}
         />
@@ -107,21 +142,33 @@ function WatchAds() {
       </ScrollReveal>
       {selectedAd && (
         <AdModal
-          key={selectedAd.id}
+          key={selectedAd.instanceId}
           ad={selectedAd}
           balance={balance}
           dailyGoal={dailyGoal}
           isOpen
           onClose={handleModalClose}
           onComplete={handleRewardComplete}
+          onCreditError={handleCreditError}
           onLeave={handleLeave}
+          onRetryStart={handleRetryStart}
           onStart={handleModalStart}
           onWatchNext={handleWatchNext}
-          remainingAds={availableCount}
+          canWatchNext={availableCount > 0}
+          remainingAds={remainingAds}
           todayEarnings={todayEarnings}
         />
       )}
-      {toast && <Toast key={toast.id} message={toast.message} onDismiss={dismissToast} />}
+      {toast && (
+        <Toast
+          key={toast.id}
+          actionLabel={toast.actionLabel}
+          message={toast.message}
+          onAction={toast.onAction}
+          onDismiss={dismissToast}
+          variant={toast.variant}
+        />
+      )}
     </div>
   )
 }

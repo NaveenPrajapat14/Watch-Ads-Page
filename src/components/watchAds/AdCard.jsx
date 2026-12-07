@@ -60,7 +60,7 @@ function AdCard({ ad, onWatch }) {
       {ad.status === 'completed' && <span className={styles.earnedNote}>Reward earned</span>}
       <WatchButton
         label="Watch Advertisement"
-        onClick={() => onWatch(ad.id)}
+        onClick={() => onWatch(ad.instanceId)}
         status={ad.status}
       />
     </article>
@@ -70,6 +70,7 @@ function AdCard({ ad, onWatch }) {
 AdCard.propTypes = {
   ad: PropTypes.shape({
     id: PropTypes.string.isRequired,
+    instanceId: PropTypes.string.isRequired,
     title: PropTypes.string.isRequired,
     tagline: PropTypes.string.isRequired,
     duration: PropTypes.number.isRequired,

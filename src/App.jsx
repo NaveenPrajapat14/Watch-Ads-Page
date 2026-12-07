@@ -7,6 +7,8 @@ import WatchAds from './pages/WatchAds.jsx'
 import NotFound from './pages/NotFound.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import Wallet from './pages/Wallet.jsx'
+import Settings from './pages/Settings.jsx'
+import History from './pages/History.jsx'
 import { ROUTES } from './utils/constants.js'
 import styles from './App.module.css'
 
@@ -32,18 +34,12 @@ function App() {
               element={<ComingSoon title="Rewards" description="Explore more ways to turn your VEs into rewards soon." />}
             />
             <Route path={ROUTES.wallet.slice(1)} element={<Wallet />} />
-            <Route
-              path={ROUTES.history.slice(1)}
-              element={<ComingSoon title="Earnings History" description="A complete timeline of your VE activity is coming soon." />}
-            />
+            <Route path={ROUTES.history.slice(1)} element={<History />} />
             <Route
               path={ROUTES.profile.slice(1)}
               element={<ComingSoon title="Your Profile" description="Manage your personal details and linked bank information here soon." />}
             />
-            <Route
-              path={ROUTES.settings.slice(1)}
-              element={<ComingSoon title="Settings" description="Personalize your VELOOP Rewards experience soon." />}
-            />
+            <Route path={ROUTES.settings.slice(1)} element={<Settings />} />
             <Route
               path={ROUTES.help.slice(1)}
               element={<ComingSoon title="Help & Support" description="Guides and support for your VELOOP account are coming soon." />}

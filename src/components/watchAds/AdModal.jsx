@@ -19,11 +19,14 @@ function AdModal({
   onClose,
   onStart,
   onLeave,
+  onCreditError,
+  onRetryStart,
   onWatchNext,
   balance,
   todayEarnings,
   dailyGoal,
   remainingAds,
+  canWatchNext,
 }) {
   const [phase, setPhase] = useState('ready')
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false)
@@ -31,14 +34,28 @@ function AdModal({
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
   const stayButtonRef = useRef(null)
+  const creditLockRef = useRef(false)
   const duration = ad?.duration ?? 1
 
-  const handleCountdownComplete = useCallback(() => {
-    if (!ad) return
-    onComplete(ad)
+  const attemptCredit = useCallback(async function attemptCredit() {
+    if (!ad || creditLockRef.current) return
+    creditLockRef.current = true
     setShowLeaveConfirm(false)
-    setPhase('success')
-  }, [ad, onComplete])
+    setPhase('crediting')
+    try {
+      await onComplete(ad)
+      setPhase('success')
+    } catch (error) {
+      setPhase('creditError')
+      onCreditError(error, () => { void attemptCredit() })
+    } finally {
+      creditLockRef.current = false
+    }
+  }, [ad, onComplete, onCreditError])
+  const handleCountdownComplete = useCallback(() => {
+    if (!ad || creditLockRef.current) return
+    void attemptCredit()
+  }, [ad, attemptCredit])
   const { timeLeft, reset, pause, resume } = useCountdown(duration, handleCountdownComplete)
   useBodyScrollLock(isOpen)
 
@@ -47,8 +64,12 @@ function AdModal({
       setShowLeaveConfirm(true)
       return
     }
+    if (phase === 'crediting') return
+    if (phase === 'creditError' && ad) {
+      onLeave(ad)
+    }
     onClose()
-  }, [onClose, phase])
+  }, [ad, onClose, onLeave, phase])
 
   useEffect(() => {
     if (phase !== 'playing' || showLeaveConfirm || isPaused) pause()
@@ -120,10 +141,18 @@ function AdModal({
   const elapsed = duration - timeLeft
   const progressPercent = getProgressPercent(elapsed, duration)
   const ringOffset = ringCircumference * (1 - timeLeft / duration)
-  const heading = phase === 'playing' ? 'Advertisement in progress' : phase === 'success' ? 'Reward earned' : 'Watch advertisement'
+  const heading = phase === 'playing'
+    ? 'Advertisement in progress'
+    : phase === 'success'
+      ? 'Reward earned'
+      : phase === 'crediting'
+        ? 'Crediting reward'
+        : phase === 'creditError'
+          ? 'Reward credit failed'
+          : 'Watch advertisement'
 
   const handleStart = () => {
-    onStart(ad.id)
+    if (!onStart(ad.instanceId || ad.id)) return
     setIsPaused(false)
     reset(ad.duration)
     setPhase('playing')
@@ -132,6 +161,11 @@ function AdModal({
   const handleLeave = () => {
     onLeave(ad)
     onClose()
+  }
+
+  const handleRetryCredit = () => {
+    onRetryStart()
+    void attemptCredit()
   }
 
   return createPortal(
@@ -152,6 +186,7 @@ function AdModal({
           <button
             aria-label="Close advertisement"
             className={styles.closeButton}
+            disabled={phase === 'crediting'}
             onClick={requestClose}
             ref={closeButtonRef}
             type="button"
@@ -184,6 +219,27 @@ function AdModal({
             </button>
             <button className={styles.cancelButton} onClick={onClose} type="button">
               Cancel
+            </button>
+          </div>
+        )}
+
+        {phase === 'crediting' && (
+          <div aria-busy="true" className={styles.crediting} role="status">
+            <span aria-hidden="true" className={styles.loadingSpinner} />
+            <h3 className={styles.creditingTitle}>Crediting your reward</h3>
+            <p className={styles.creditingText}>Please keep this window open for a moment.</p>
+          </div>
+        )}
+
+        {phase === 'creditError' && (
+          <div className={styles.crediting} role="alert">
+            <h3 className={styles.creditingTitle}>Reward not credited</h3>
+            <p className={styles.creditingText}>Your ad remains available. Retry the credit or leave without earning.</p>
+            <button className={styles.startButton} onClick={handleRetryCredit} type="button">
+              Retry reward credit
+            </button>
+            <button className={styles.cancelButton} onClick={handleLeave} type="button">
+              Leave without reward
             </button>
           </div>
         )}
@@ -260,6 +316,7 @@ function AdModal({
             dailyGoal={dailyGoal}
             onContinue={onClose}
             onWatchNext={onWatchNext}
+            canWatchNext={canWatchNext}
             remainingAds={remainingAds}
             reward={ad.reward}
             todayEarnings={todayEarnings}
@@ -300,6 +357,7 @@ function AdModal({
 
 const adShape = PropTypes.shape({
   id: PropTypes.string.isRequired,
+  instanceId: PropTypes.string,
   title: PropTypes.string.isRequired,
   tagline: PropTypes.string.isRequired,
   duration: PropTypes.number.isRequired,
@@ -318,7 +376,10 @@ AdModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   onStart: PropTypes.func.isRequired,
   onLeave: PropTypes.func.isRequired,
+  onCreditError: PropTypes.func.isRequired,
+  onRetryStart: PropTypes.func.isRequired,
   onWatchNext: PropTypes.func.isRequired,
+  canWatchNext: PropTypes.bool.isRequired,
   balance: PropTypes.number.isRequired,
   todayEarnings: PropTypes.number.isRequired,
   dailyGoal: PropTypes.number.isRequired,

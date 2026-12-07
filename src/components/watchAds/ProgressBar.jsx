@@ -1,14 +1,13 @@
 import PropTypes from 'prop-types'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import useInView from '../../hooks/useInView.js'
-import { formatNumber, getProgressPercent } from '../../utils/formatters.js'
+import { formatNumber } from '../../utils/formatters.js'
 import styles from './ProgressBar.module.css'
 
 /** Displays accessible daily progress with an in-view animated fill. */
-function ProgressBar({ value, max, label, showValues }) {
+function ProgressBar({ value, max, label, showValues, progressPercent }) {
   const progressRef = useRef(null)
   const isInView = useInView(progressRef)
-  const percent = useMemo(() => getProgressPercent(value, max), [value, max])
   const accessibleValue = max > 0 ? Math.min(Math.max(value, 0), max) : 0
 
   return (
@@ -42,7 +41,7 @@ function ProgressBar({ value, max, label, showValues }) {
             className={styles.progressFill}
             height="10"
             rx="5"
-            width={isInView ? percent : 0}
+            width={isInView ? progressPercent : 0}
           />
         </svg>
       </div>
@@ -54,6 +53,7 @@ ProgressBar.propTypes = {
   value: PropTypes.number.isRequired,
   max: PropTypes.number.isRequired,
   label: PropTypes.string.isRequired,
+  progressPercent: PropTypes.number.isRequired,
   showValues: PropTypes.bool,
 }
 

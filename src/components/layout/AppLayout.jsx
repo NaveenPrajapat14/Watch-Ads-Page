@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
+import ErrorBoundary from '../common/ErrorBoundary.jsx'
+import OfflineBanner from '../common/OfflineBanner.jsx'
 import Sidebar from './Sidebar.jsx'
 import Topbar from './Topbar.jsx'
 import styles from './AppLayout.module.css'
@@ -8,6 +10,7 @@ import styles from './AppLayout.module.css'
 function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const menuButtonRef = useRef(null)
+  const { pathname } = useLocation()
   const openSidebar = useCallback(() => setSidebarOpen(true), [])
   const closeSidebar = useCallback(() => {
     setSidebarOpen(false)
@@ -31,10 +34,13 @@ function AppLayout() {
           />
         )}
         <div className={styles.workspace} inert={sidebarOpen}>
+          <OfflineBanner />
           <Topbar isMenuOpen={sidebarOpen} menuButtonRef={menuButtonRef} onMenuClick={openSidebar} />
           <main className={styles.main} id="main-content" tabIndex={-1}>
             <div className={styles.pageContent}>
-              <Outlet />
+              <ErrorBoundary key={pathname}>
+                <Outlet />
+              </ErrorBoundary>
             </div>
           </main>
         </div>

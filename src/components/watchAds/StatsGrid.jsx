@@ -1,17 +1,17 @@
 import PropTypes from 'prop-types'
 import { CirclePlay, ClipboardList, Wallet } from 'lucide-react'
 import { coin } from '../../assets/index.js'
-import { statsTrends, userSummary } from '../../data/dummyData.js'
+import { statsTrends } from '../../data/dummyData.js'
 import StatCard from './StatCard.jsx'
 import styles from './StatsGrid.module.css'
 
 /** Arranges the four key daily and lifetime metrics in a responsive grid. */
 function StatsGrid({
-  todayEarnings = userSummary.todayEarnings,
-  dailyGoal = userSummary.dailyGoal,
-  lifetimeEarnings = userSummary.lifetimeEarnings,
-  adsWatchedToday = userSummary.adsWatchedToday,
-  availableCount = userSummary.remainingAds,
+  todayEarnings,
+  lifetimeEarnings,
+  adsWatchedToday,
+  remainingAds,
+  dailyProgress,
 }) {
   const cards = [
     {
@@ -19,7 +19,7 @@ function StatsGrid({
       iconTone: 'green',
       label: "Today's Earnings",
       value: todayEarnings,
-      goalProgress: { value: todayEarnings, max: dailyGoal },
+      goalProgress: { percent: dailyProgress * 100 },
       suffix: 'VEs',
       subText: `↑ ${statsTrends.todayVsYesterday}% vs yesterday`,
       subTone: 'positive',
@@ -46,7 +46,7 @@ function StatsGrid({
       icon: ClipboardList,
       iconTone: 'blue',
       label: 'Remaining Ads',
-      value: availableCount,
+      value: remainingAds,
       subText: 'Start watching now!',
       subTone: 'cta',
     },
@@ -65,10 +65,10 @@ function StatsGrid({
 
 StatsGrid.propTypes = {
   todayEarnings: PropTypes.number,
-  dailyGoal: PropTypes.number,
   lifetimeEarnings: PropTypes.number,
   adsWatchedToday: PropTypes.number,
-  availableCount: PropTypes.number,
+  remainingAds: PropTypes.number,
+  dailyProgress: PropTypes.number,
 }
 
 export default StatsGrid

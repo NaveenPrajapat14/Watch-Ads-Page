@@ -1,8 +1,9 @@
 import { useMemo, useRef } from 'react'
-import { statsTrends, userSummary, weeklyData } from '../../data/dummyData.js'
+import { statsTrends } from '../../data/dummyData.js'
 import useCountUp from '../../hooks/useCountUp.js'
 import useInView from '../../hooks/useInView.js'
 import { useEarnings } from '../../hooks/useEarnings.js'
+import { selectWeeklyData } from '../../utils/selectors.js'
 import { VE_LABEL } from '../../utils/constants.js'
 import { formatNumber } from '../../utils/formatters.js'
 import styles from './WeeklyEarningsChart.module.css'
@@ -16,16 +17,10 @@ const horizontalStep = 39
 function WeeklyEarningsChart() {
   const chartRef = useRef(null)
   const isInView = useInView(chartRef)
-  const { weeklyEarnings } = useEarnings()
+  const earnings = useEarnings()
+  const { weeklyEarnings } = earnings
   const animatedTotal = useCountUp(isInView ? weeklyEarnings : 0)
-  const chartData = useMemo(() => {
-    const earnedThisSession = Math.max(0, weeklyEarnings - userSummary.weeklyEarnings)
-    return weeklyData.map((item, index) => (
-      index === weeklyData.length - 1
-        ? { ...item, value: item.value + earnedThisSession }
-        : item
-    ))
-  }, [weeklyEarnings])
+  const chartData = useMemo(() => selectWeeklyData(earnings), [earnings])
   const maxValue = Math.max(...chartData.map((item) => item.value))
 
   return (

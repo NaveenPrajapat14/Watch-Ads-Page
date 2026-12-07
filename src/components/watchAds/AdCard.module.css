@@ -249,6 +249,10 @@
   font-weight: 700;
 }
 
+.card {
+  height: 100%;
+}
+
 @keyframes statusPulse {
   50% {
     opacity: 0.45;
