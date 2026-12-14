@@ -1,85 +1,48 @@
-/** Returns the local calendar date as a stable YYYY-MM-DD key. */
-export function getDateKey(date = new Date()) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+import { dateDaysAgo, getDateKey, getStreakData } from './streak.js'
 
-/** Adds calendar days without changing the caller's Date instance. */
-function dateDaysAgo(days, today = new Date()) {
-  const date = new Date(today)
-  date.setHours(0, 0, 0, 0)
-  date.setDate(date.getDate() - days)
-  return date
-}
+export { getDateKey } from './streak.js'
 
-/** Reward thresholds shared by milestone UI, reducer validation, and bonus claims. */
+/** Reward thresholds shared by milestone UI and reducer validation. */
 export const STREAK_MILESTONES = [
-  { id: 'streak-day-3', claimId: 'streak-day-3', refId: 'milestone:streak-day-3', days: 3, amount: 20, title: '3-Day Streak Reward' },
-  { id: 'streak-day-7', claimId: 'bonus:streak-7-day', refId: 'bonus:streak-7-day', days: 7, amount: 50, title: '7-Day Streak Reward' },
-  { id: 'streak-day-14', claimId: 'streak-day-14', refId: 'milestone:streak-day-14', days: 14, amount: 100, title: '14-Day Streak Reward' },
-  { id: 'streak-day-30', claimId: 'streak-day-30', refId: 'milestone:streak-day-30', days: 30, amount: 250, title: '30-Day Streak Reward' },
+  { id: 'streak-day-3', days: 3, amount: 20, title: '3-Day Streak Reward' },
+  { id: 'streak-day-7', days: 7, amount: 50, title: '7-Day Streak Reward' },
+  { id: 'streak-day-14', days: 14, amount: 100, title: '14-Day Streak Reward' },
+  { id: 'streak-day-30', days: 30, amount: 250, title: '30-Day Streak Reward' },
 ]
-
-/** Returns the local calendar dates with at least one credited ad transaction. */
-function getAdActivityDateKeys(state) {
-  return new Set(state.transactions
-    .filter((transaction) => transaction.type === 'ad' && transaction.status === 'credited')
-    .map((transaction) => getDateKey(new Date(transaction.timestamp))))
-}
 
 /** Selects the consecutive ad-watching streak through today or the previous day. */
 export function selectStreakDays(state, today = new Date()) {
-  const activityDateKeys = getAdActivityDateKeys(state)
-  const firstDayOffset = activityDateKeys.has(getDateKey(today)) ? 0 : 1
-  if (!activityDateKeys.has(getDateKey(dateDaysAgo(firstDayOffset, today)))) return 0
-
-  let days = 0
-  for (let offset = firstDayOffset; activityDateKeys.has(getDateKey(dateDaysAgo(offset, today))); offset += 1) {
-    days += 1
-  }
-  return days
+  return getStreakData(state, today).streak
 }
 
-/** Selects the Monday-through-Sunday tracker from credited ad activity. */
+/** Selects the rolling seven-day tracker from ad activity. */
 export function selectStreakTracker(state, today = new Date()) {
-  const activityDateKeys = getAdActivityDateKeys(state)
-  const mondayOffset = (today.getDay() + 6) % 7
-  const monday = dateDaysAgo(mondayOffset, today)
-  const todayKey = getDateKey(today)
-
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(monday)
-    date.setDate(monday.getDate() + index)
-    const dateKey = getDateKey(date)
-
-    return {
-      dateKey,
-      day: new Intl.DateTimeFormat('en', { weekday: 'long' }).format(date),
-      shortDay: new Intl.DateTimeFormat('en', { weekday: 'short' }).format(date),
-      isToday: dateKey === todayKey,
-      isComplete: activityDateKeys.has(dateKey),
-      isPast: dateKey < todayKey,
-    }
-  })
+  return getStreakData(state, today).tracker
 }
 
-/** Selects milestone state and progress from ledger activity and claimed IDs. */
+/** Selects milestone state and progress from ledger activity and cycle transactions. */
 export function selectStreakMilestones(state, today = new Date()) {
-  const streakDays = selectStreakDays(state, today)
+  const streakData = getStreakData(state, today)
+  const streakDays = streakData.streak
   const nextMilestone = STREAK_MILESTONES.find((milestone) => milestone.days > streakDays)
 
   return STREAK_MILESTONES.map((milestone) => {
-    const claimed = state.claimedMilestoneIds.includes(milestone.claimId)
+    const refId = streakData.streakStartDate
+      ? `${streakData.streakStartDate}:${milestone.days}`
+      : null
+    const claimed = Boolean(refId && state.transactions.some((transaction) => (
+      transaction.type === 'streak' && transaction.refId === refId
+    )))
     const achieved = streakDays >= milestone.days
+    const isNext = nextMilestone?.id === milestone.id
     return {
       ...milestone,
+      refId,
       claimed,
       achieved,
-      isNext: nextMilestone?.id === milestone.id,
-      status: claimed ? 'claimed' : achieved ? 'claimable' : nextMilestone?.id === milestone.id ? 'current' : 'upcoming',
-      progress: Math.min(streakDays, milestone.days),
+      isNext,
+      status: claimed ? 'claimed' : achieved ? 'claimable' : isNext ? 'current' : 'upcoming',
+      progress: achieved ? milestone.days : isNext ? streakDays : 0,
     }
   })
 }

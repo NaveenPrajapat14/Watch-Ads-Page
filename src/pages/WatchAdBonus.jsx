@@ -27,7 +27,7 @@ function WatchAdBonus() {
     claimLockRef.current = true
     setLoadingBonusId(bonus.id)
     claimTimerRef.current = window.setTimeout(() => {
-      const credited = claimBonus(bonus.id, bonus.title, bonus.amount, Boolean(bonus.onceEver))
+      const credited = claimBonus(bonus.id, bonus.title, bonus.amount)
       claimLockRef.current = false
       claimTimerRef.current = null
       setLoadingBonusId(null)

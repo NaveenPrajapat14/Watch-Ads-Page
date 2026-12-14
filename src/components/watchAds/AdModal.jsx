@@ -3,13 +3,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Clock3, Pause, X } from 'lucide-react'
 import useBodyScrollLock from '../../hooks/useBodyScrollLock.js'
-import useCountdown from '../../hooks/useCountdown.js'
+import useAdWatchTimer from '../../hooks/useAdWatchTimer.js'
 import { VE_LABEL } from '../../utils/constants.js'
 import { formatNumber, getProgressPercent } from '../../utils/formatters.js'
 import RewardSuccess from './RewardSuccess.jsx'
 import styles from './AdModal.module.css'
 
 const ringCircumference = 2 * Math.PI * 35
+
+/** Returns whether the page is visible and its window has focus. */
+function isPageActive() {
+  return document.visibilityState === 'visible' && document.hasFocus()
+}
 
 /** Provides the ready, timed playback, confirmation, and reward modal flow. */
 function AdModal({
@@ -20,7 +25,6 @@ function AdModal({
   onStart,
   onLeave,
   onCreditError,
-  onRetryStart,
   onWatchNext,
   balance,
   todayEarnings,
@@ -30,37 +34,51 @@ function AdModal({
 }) {
   const [phase, setPhase] = useState('ready')
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
   const dialogRef = useRef(null)
   const closeButtonRef = useRef(null)
   const stayButtonRef = useRef(null)
   const creditLockRef = useRef(false)
+  const thresholdCallbackRef = useRef(null)
   const duration = ad?.duration ?? 1
+  const onWatchThreshold = useCallback(
+    (watchedMs) => thresholdCallbackRef.current?.(watchedMs),
+    [],
+  )
+  const {
+    activeWatchMs,
+    getActiveWatchMs,
+    isActive: isWatchActive,
+    pause: pauseWatch,
+    resume: resumeWatch,
+    start: startWatch,
+  } = useAdWatchTimer(duration * 1000 - 500, onWatchThreshold)
+  const isPaused = phase === 'playing' && !isWatchActive
 
-  const attemptCredit = useCallback(async function attemptCredit() {
+  const attemptCredit = useCallback(async function attemptCredit(watchedMs = getActiveWatchMs()) {
     if (!ad || creditLockRef.current) return
     creditLockRef.current = true
+    pauseWatch()
     setShowLeaveConfirm(false)
     setPhase('crediting')
     try {
-      await onComplete(ad)
+      await onComplete(ad, watchedMs)
       setPhase('success')
     } catch (error) {
       setPhase('creditError')
-      onCreditError(error, () => { void attemptCredit() })
+      onCreditError(error, ad)
     } finally {
       creditLockRef.current = false
     }
-  }, [ad, onComplete, onCreditError])
-  const handleCountdownComplete = useCallback(() => {
-    if (!ad || creditLockRef.current) return
-    void attemptCredit()
-  }, [ad, attemptCredit])
-  const { timeLeft, reset, pause, resume } = useCountdown(duration, handleCountdownComplete)
+  }, [ad, getActiveWatchMs, onComplete, onCreditError, pauseWatch])
   useBodyScrollLock(isOpen)
+
+  useEffect(() => {
+    thresholdCallbackRef.current = attemptCredit
+  }, [attemptCredit])
 
   const requestClose = useCallback(() => {
     if (phase === 'playing') {
+      pauseWatch()
       setShowLeaveConfirm(true)
       return
     }
@@ -69,12 +87,14 @@ function AdModal({
       onLeave(ad)
     }
     onClose()
-  }, [ad, onClose, onLeave, phase])
+  }, [ad, onClose, onLeave, pauseWatch, phase])
 
-  useEffect(() => {
-    if (phase !== 'playing' || showLeaveConfirm || isPaused) pause()
-    else resume()
-  }, [isPaused, pause, phase, resume, showLeaveConfirm])
+  const handlePageActivity = useCallback(() => {
+    if (phase !== 'playing') return
+    const shouldResume = !showLeaveConfirm && isPageActive()
+    if (shouldResume) resumeWatch()
+    else pauseWatch()
+  }, [pauseWatch, phase, resumeWatch, showLeaveConfirm])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -87,12 +107,15 @@ function AdModal({
   }, [isOpen])
 
   useEffect(() => {
-    if (!isOpen || phase !== 'playing') return undefined
-
-    const onVisibilityChange = () => setIsPaused(document.visibilityState === 'hidden')
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
-  }, [isOpen, phase])
+    document.addEventListener('visibilitychange', handlePageActivity)
+    window.addEventListener('blur', handlePageActivity)
+    window.addEventListener('focus', handlePageActivity)
+    return () => {
+      document.removeEventListener('visibilitychange', handlePageActivity)
+      window.removeEventListener('blur', handlePageActivity)
+      window.removeEventListener('focus', handlePageActivity)
+    }
+  }, [handlePageActivity])
 
   useEffect(() => {
     if (showLeaveConfirm) stayButtonRef.current?.focus()
@@ -138,7 +161,8 @@ function AdModal({
 
   if (!isOpen || !ad) return null
 
-  const elapsed = duration - timeLeft
+  const elapsed = Math.min(duration, activeWatchMs / 1000)
+  const timeLeft = Math.max(0, Math.ceil(duration - elapsed))
   const progressPercent = getProgressPercent(elapsed, duration)
   const ringOffset = ringCircumference * (1 - timeLeft / duration)
   const heading = phase === 'playing'
@@ -153,19 +177,20 @@ function AdModal({
 
   const handleStart = () => {
     if (!onStart(ad.instanceId || ad.id)) return
-    setIsPaused(false)
-    reset(ad.duration)
+    startWatch()
     setPhase('playing')
+  }
+
+  const handleStay = () => {
+    setShowLeaveConfirm(false)
+    const shouldResume = isPageActive()
+    if (shouldResume) resumeWatch()
+    else pauseWatch()
   }
 
   const handleLeave = () => {
     onLeave(ad)
     onClose()
-  }
-
-  const handleRetryCredit = () => {
-    onRetryStart()
-    void attemptCredit()
   }
 
   return createPortal(
@@ -234,12 +259,9 @@ function AdModal({
         {phase === 'creditError' && (
           <div className={styles.crediting} role="alert">
             <h3 className={styles.creditingTitle}>Reward not credited</h3>
-            <p className={styles.creditingText}>Your ad remains available. Retry the credit or leave without earning.</p>
-            <button className={styles.startButton} onClick={handleRetryCredit} type="button">
-              Retry reward credit
-            </button>
+            <p className={styles.creditingText}>The ad was not verified, so no reward was added. The ad is available again.</p>
             <button className={styles.cancelButton} onClick={handleLeave} type="button">
-              Leave without reward
+              Close
             </button>
           </div>
         )}
@@ -336,7 +358,7 @@ function AdModal({
               <div className={styles.confirmActions}>
                 <button
                   className={styles.stayButton}
-                  onClick={() => setShowLeaveConfirm(false)}
+                  onClick={handleStay}
                   ref={stayButtonRef}
                   type="button"
                 >
@@ -377,7 +399,6 @@ AdModal.propTypes = {
   onStart: PropTypes.func.isRequired,
   onLeave: PropTypes.func.isRequired,
   onCreditError: PropTypes.func.isRequired,
-  onRetryStart: PropTypes.func.isRequired,
   onWatchNext: PropTypes.func.isRequired,
   canWatchNext: PropTypes.bool.isRequired,
   balance: PropTypes.number.isRequired,

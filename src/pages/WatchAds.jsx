@@ -43,6 +43,7 @@ function WatchAds() {
     startAd,
     completeAd,
     cancelAd,
+    isAdWatching,
   } = useAds({
     batchId: adBatch.batchId,
     completedInstanceIds: adBatch.completedInstanceIds,
@@ -64,29 +65,25 @@ function WatchAds() {
   }, [])
 
   const handleModalStart = useCallback((id) => startAd(id), [startAd])
-  const handleRewardComplete = useCallback(async (ad) => {
-    await creditAdReward(ad, addReward)
+  const handleRewardComplete = useCallback(async (ad, watchedMs) => {
+    const isWatching = () => isAdWatching(ad.instanceId)
+    await creditAdReward(ad, addReward, { watchedMs, isWatching })
     completeAd(ad.instanceId)
     setToast({ id: Date.now(), message: `+${ad.reward} VEs added to your wallet` })
-  }, [addReward, completeAd])
-  const handleCreditError = useCallback((error, retry) => {
+  }, [addReward, completeAd, isAdWatching])
+  const handleCreditError = useCallback((error, ad) => {
     console.error('[VELOOP] Ad reward credit failed.', error)
+    cancelAd(ad.instanceId)
     setToast({
       id: Date.now(),
-      message: 'Reward credit failed. Retry without watching the ad again.',
+      message: 'The ad was not verified. No reward was added, and the ad is available again.',
       variant: 'error',
-      actionLabel: 'Retry',
-      onAction: () => {
-        setToast(null)
-        retry()
-      },
     })
-  }, [])
+  }, [cancelAd])
   const handleLeave = useCallback((ad) => cancelAd(ad.instanceId), [cancelAd])
   const handleModalClose = useCallback(() => {
     setSelectedAd(null)
   }, [])
-  const handleRetryStart = useCallback(() => setToast(null), [])
   const handleWatchNext = useCallback(() => {
     const nextAd = adsRef.current.find((ad) => ad.status === 'available')
     if (nextAd) setSelectedAd(nextAd)
@@ -151,7 +148,6 @@ function WatchAds() {
           onComplete={handleRewardComplete}
           onCreditError={handleCreditError}
           onLeave={handleLeave}
-          onRetryStart={handleRetryStart}
           onStart={handleModalStart}
           onWatchNext={handleWatchNext}
           canWatchNext={availableCount > 0}

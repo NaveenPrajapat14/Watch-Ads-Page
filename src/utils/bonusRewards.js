@@ -1,12 +1,9 @@
 import { getDateKey } from './selectors.js'
 
-const streakBonusClaimId = 'bonus:streak-7-day'
-
 /** Returns the shared bonus definitions, eligibility, progress, and claim state. */
 export function getBonusRewards(earnings, today = new Date()) {
   const dateKey = getDateKey(today)
   const dailyClaims = new Set(earnings.claimedBonusIds)
-  const oneTimeClaims = new Set(earnings.claimedMilestoneIds)
   const definitions = [
     {
       id: 'daily-login',
@@ -38,26 +35,14 @@ export function getBonusRewards(earnings, today = new Date()) {
       progressText: `${Math.min(earnings.todayEarnings, earnings.dailyGoal)} / ${earnings.dailyGoal} VEs`,
       eligible: earnings.todayEarnings >= earnings.dailyGoal,
     },
-    {
-      id: 'streak-7-day',
-      title: '7-Day Streak',
-      amount: 50,
-      eligibility: 'Reach a 7-day streak. This bonus can be claimed once.',
-      progress: Math.min(earnings.streak.days, 7),
-      goal: 7,
-      progressText: `${Math.min(earnings.streak.days, 7)} / 7 days`,
-      eligible: earnings.streak.days >= 7,
-      onceEver: true,
-    },
   ]
 
   return definitions.map((bonus) => {
-    const claimed = bonus.onceEver
-      ? oneTimeClaims.has(streakBonusClaimId)
-      : dailyClaims.has(`${bonus.id}:${dateKey}`)
+    const claimId = `${bonus.id}:${dateKey}`
+    const claimed = dailyClaims.has(claimId)
     return {
       ...bonus,
-      claimId: bonus.onceEver ? streakBonusClaimId : `${bonus.id}:${dateKey}`,
+      claimId,
       status: claimed ? 'Claimed' : bonus.eligible ? 'Eligible' : 'Locked',
     }
   })

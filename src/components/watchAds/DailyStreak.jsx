@@ -1,5 +1,5 @@
 import { Check, Flame } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gift } from '../../assets/index.js'
 import Toast from '../common/Toast.jsx'
 import useCountUp from '../../hooks/useCountUp.js'
@@ -11,28 +11,41 @@ import styles from './DailyStreak.module.css'
 function DailyStreak() {
   const { claimMilestone, streak, ...earnings } = useEarnings()
   const [toast, setToast] = useState(null)
+  const [loadingDay, setLoadingDay] = useState(null)
   const claimLock = useRef(false)
+  const claimTimer = useRef(null)
   const streakCount = useCountUp(streak.days)
   const tracker = selectStreakTracker(earnings)
   const milestones = selectStreakMilestones(earnings)
   const nextMilestone = milestones.find((milestone) => milestone.isNext)
-  const todayComplete = tracker.find((day) => day.isToday)?.isComplete ?? false
+  const todayComplete = streak.todayDone
+  const claimableCount = milestones.filter((milestone) => milestone.status === 'claimable').length
+
+  useEffect(() => () => window.clearTimeout(claimTimer.current), [])
 
   const handleClaim = (milestone) => {
-    if (claimLock.current) return
+    if (claimLock.current || milestone.status !== 'claimable') return
 
     claimLock.current = true
-    try {
-      const claimed = claimMilestone(milestone.claimId, milestone.title, milestone.amount)
+    setLoadingDay(milestone.days)
+    claimTimer.current = window.setTimeout(() => {
+      claimTimer.current = null
+      const claimed = claimMilestone(milestone.days)
+      claimLock.current = false
+      setLoadingDay(null)
       if (claimed) {
         setToast({
           id: Date.now(),
           message: `+${milestone.amount} VEs from your ${milestone.days}-day streak.`,
         })
+      } else {
+        setToast({
+          id: Date.now(),
+          message: 'This streak reward is no longer available.',
+          variant: 'error',
+        })
       }
-    } finally {
-      claimLock.current = false
-    }
+    }, 600)
   }
 
   return (
@@ -62,29 +75,24 @@ function DailyStreak() {
           <span className={styles.daysLabel}>Days</span>
         </div>
         <p className={styles.encouragement}>
-          {todayComplete ? 'Today is complete. Keep it up!' : 'Watch an ad today to keep your streak.'}
+          {todayComplete
+            ? 'Streak secured for today. Come back tomorrow.'
+            : 'Watch an ad today to keep your streak.'}
         </p>
 
         <ol aria-label="Weekly daily streak tracker" className={styles.tracker}>
           {tracker.map((day) => {
-            const stateLabel = day.isComplete
-              ? 'completed'
-              : day.isToday
-                ? 'today, not completed'
-                : day.isPast
-                  ? 'missed'
-                  : 'upcoming'
             return (
               <li
-                aria-label={`${day.day} ${stateLabel}`}
+                aria-label={`${day.day} ${day.state}`}
                 className={styles.trackerDay}
                 key={day.dateKey}
               >
-                <span className={`${styles.dayMarker} ${day.isToday ? styles.today : ''} ${day.isComplete ? styles.complete : ''} ${day.isPast && !day.isComplete ? styles.missed : ''}`}>
+                <span className={`${styles.dayMarker} ${day.isToday ? styles.today : ''} ${day.isComplete ? styles.complete : ''} ${day.state === 'missed' ? styles.missed : ''}`}>
                   {day.isComplete ? <span aria-hidden="true" className={styles.checkMark} /> : null}
-                  {day.isToday && !day.isComplete ? <span aria-hidden="true" className={styles.todayDot} /> : null}
+                  {day.state === 'today-pending' ? <span aria-hidden="true" className={styles.todayDot} /> : null}
                 </span>
-                <span aria-hidden="true" className={`${styles.dayLabel} ${day.isToday ? styles.todayLabel : ''} ${day.isPast && !day.isComplete ? styles.missedLabel : ''}`}>
+                <span aria-hidden="true" className={`${styles.dayLabel} ${day.isToday ? styles.todayLabel : ''} ${day.state === 'missed' ? styles.missedLabel : ''}`}>
                   {day.shortDay.slice(0, 1)}
                 </span>
               </li>
@@ -96,9 +104,11 @@ function DailyStreak() {
           <div className={styles.milestoneHeading}>
             <h3 className={styles.milestoneTitle}>Milestone rewards</h3>
             <span aria-live="polite" className={styles.nextReward}>
-              {nextMilestone
-                ? `${nextMilestone.days - streak.days} days to next reward`
-                : 'All milestones unlocked'}
+              {claimableCount > 0
+                ? `${claimableCount} ${claimableCount === 1 ? 'reward' : 'rewards'} ready to claim`
+                : nextMilestone
+                  ? `${nextMilestone.days - streak.days} days to next reward`
+                  : 'All milestones claimed'}
             </span>
           </div>
           <ol className={styles.milestones}>
@@ -121,11 +131,13 @@ function DailyStreak() {
                 <div className={styles.milestoneAction}>
                   {milestone.status === 'claimable' ? (
                     <button
+                      aria-busy={loadingDay === milestone.days}
                       className={styles.claimButton}
+                      disabled={loadingDay !== null}
                       onClick={() => handleClaim(milestone)}
                       type="button"
                     >
-                      Claim
+                      {loadingDay === milestone.days ? 'Claiming…' : 'Claim'}
                     </button>
                   ) : milestone.status === 'claimed' ? (
                     <span className={styles.claimedBadge}>
@@ -134,7 +146,9 @@ function DailyStreak() {
                     </span>
                   ) : (
                     <span className={styles.milestoneStatus}>
-                      {milestone.status === 'current' ? 'Current' : 'Upcoming'}
+                      {milestone.status === 'current'
+                        ? `${streak.days} / ${milestone.days} days`
+                        : 'Upcoming'}
                     </span>
                   )}
                 </div>

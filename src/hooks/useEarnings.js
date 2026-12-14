@@ -9,14 +9,17 @@ import {
   selectLifetimeEarnings,
   selectRecentEarnings,
   selectRemainingAds,
-  selectStreakDays,
   selectTodayEarnings,
   selectWeeklyData,
   selectWeeklyEarnings,
   STREAK_MILESTONES,
 } from '../utils/selectors.js'
+import { getStreakData } from '../utils/streak.js'
+import { isAdWatchVerified } from '../utils/adWatch.js'
+import useToday from './useToday.js'
 
-const STORAGE_KEY = 'veloop-watchads-v1'
+const STORAGE_KEY = 'veloop-watchads-v2'
+const LEGACY_STORAGE_KEY = 'veloop-watchads-v1'
 const DAILY_GOAL = 150
 const DAILY_AD_LIMIT = 12
 
@@ -30,8 +33,6 @@ const seedDailyAmounts = [
   [50, 50, 38, 25, 20, 20, 22],
   [18, 18, 20, 25, 15],
 ]
-const seedTodayTitles = ['SafeNet VPN', 'SafeNet VPN', 'DriveEZ', 'StrideX', 'ShopJoy']
-
 /** Builds an ISO timestamp at a consistent local hour for seeded transactions. */
 function timestampDaysAgo(daysAgo, index = 0) {
   const date = new Date()
@@ -47,16 +48,14 @@ function timestampDaysAgo(daysAgo, index = 0) {
 
 /** Creates several days of deterministic demo history without stored aggregates. */
 function createSeedTransactions() {
-  return seedDailyAmounts.flatMap((amounts, dayIndex) => amounts.map((amount, adIndex) => {
+  return seedDailyAmounts.slice(0, 6).flatMap((amounts, dayIndex) => amounts.map((amount, adIndex) => {
     const timestamp = timestampDaysAgo(6 - dayIndex, adIndex)
     const dateKey = getDateKey(new Date(timestamp))
     const refId = `seed-${dateKey}-${adIndex + 1}`
     return {
       id: refId,
       type: 'ad',
-      title: dayIndex === seedDailyAmounts.length - 1
-        ? seedTodayTitles[adIndex]
-        : seedAdTitles[(dayIndex + adIndex) % seedAdTitles.length],
+      title: seedAdTitles[(dayIndex + adIndex) % seedAdTitles.length],
       amount,
       timestamp,
       status: 'credited',
@@ -74,8 +73,6 @@ function createSeedState() {
     dailyAdLimit: DAILY_AD_LIMIT,
     transactions: createSeedTransactions(),
     claimedBonusIds: [],
-    claimedMilestoneIds: [],
-    streak: { days: 7 },
     adBatch: { batchId: 1, completedInstanceIds: [] },
     dateKey: getDateKey(),
   }
@@ -89,6 +86,7 @@ function createInitialState() {
 
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY)
     if (!stored) return seed
 
     const parsed = JSON.parse(stored)
@@ -97,13 +95,13 @@ function createInitialState() {
       || typeof parsed.openingLifetime !== 'number'
       || !Array.isArray(parsed.transactions)
       || !Array.isArray(parsed.claimedBonusIds)
-      || !Array.isArray(parsed.claimedMilestoneIds)
-      || !parsed.streak
       || !parsed.adBatch
     ) {
       throw new Error('Stored VE ledger has an invalid shape.')
     }
 
+    delete parsed.streak
+    delete parsed.claimedMilestoneIds
     return {
       ...seed,
       ...parsed,
@@ -125,6 +123,18 @@ function creditTransaction(state, transaction) {
     || !Number.isFinite(transaction.amount)
     || transaction.amount <= 0
     || state.transactions.some((item) => item.refId === transaction.refId)
+  ) {
+    return state
+  }
+
+  if (
+    transaction.type === 'ad'
+    && !isAdWatchVerified({
+      watchedMs: transaction.meta?.watchedMs,
+      duration: transaction.meta?.duration,
+      adStatus: transaction.meta?.adStatus,
+      alreadyCredited: false,
+    })
   ) {
     return state
   }
@@ -160,23 +170,35 @@ function isBonusEligible(state, bonusId) {
       return selectAdsWatchedToday(state) >= 5
     case 'daily-goal':
       return selectTodayEarnings(state) >= state.dailyGoal
-    case 'streak-7-day':
-      return selectStreakDays(state) >= 7
     default:
       return false
   }
 }
 
-/** Checks a streak milestone against the current ledger-derived streak. */
-function isMilestoneEligible(state, milestoneId) {
-  const milestone = STREAK_MILESTONES.find((item) => item.claimId === milestoneId)
-  return Boolean(milestone && selectStreakDays(state) >= milestone.days)
+/** Validates a streak transaction against the reached milestone and active cycle. */
+function isMilestoneTransactionEligible(state, transaction) {
+  if (!transaction || typeof transaction.refId !== 'string') return false
+  const milestone = STREAK_MILESTONES.find((item) => (
+    item.days === Number(transaction.refId.split(':').pop())
+  ))
+  const { streak, streakStartDate } = getStreakData(state)
+  return Boolean(
+    milestone
+    && streak >= milestone.days
+    && transaction.title === milestone.title
+    && transaction.amount === milestone.amount
+    && transaction.refId === `${streakStartDate}:${milestone.days}`,
+  )
 }
 
 /** Applies ledger mutations while preserving the no-duplicate and daily-limit invariants. */
 export function earningsReducer(state, action) {
   switch (action.type) {
     case 'ADD_REWARD':
+      if (
+        action.transaction?.type === 'streak'
+        && !isMilestoneTransactionEligible(state, action.transaction)
+      ) return state
       return creditTransaction(state, action.transaction)
     case 'CLAIM_BONUS': {
       if (
@@ -187,32 +209,6 @@ export function earningsReducer(state, action) {
       return nextState === state
         ? state
         : { ...nextState, claimedBonusIds: [...state.claimedBonusIds, action.claimId] }
-    }
-    case 'CLAIM_BONUS_ONCE': {
-      if (
-        state.claimedMilestoneIds.includes(action.claimId)
-        || !isBonusEligible(state, action.bonusId)
-      ) return state
-      const nextState = creditTransaction(state, action.transaction)
-      return nextState === state
-        ? state
-        : { ...nextState, claimedMilestoneIds: [...state.claimedMilestoneIds, action.claimId] }
-    }
-    case 'CLAIM_MILESTONE': {
-      const milestone = STREAK_MILESTONES.find((item) => item.claimId === action.claimId)
-      if (
-        state.claimedMilestoneIds.includes(action.claimId)
-        || !isMilestoneEligible(state, action.claimId)
-        || !action.transaction
-        || action.transaction.type !== 'streak'
-        || action.transaction.title !== milestone.title
-        || action.transaction.amount !== milestone.amount
-        || action.transaction.refId !== milestone.refId
-      ) return state
-      const nextState = creditTransaction(state, action.transaction)
-      return nextState === state
-        ? state
-        : { ...nextState, claimedMilestoneIds: [...state.claimedMilestoneIds, action.claimId] }
     }
     case 'DATE_CHANGED':
       return state.dateKey === action.dateKey ? state : { ...state, dateKey: action.dateKey }
@@ -232,6 +228,7 @@ export function useEarningsState() {
   const [state, dispatch] = useReducer(earningsReducer, undefined, createInitialState)
   const stateRef = useRef(state)
   const rewardLocks = useRef(new Set())
+  const todayKey = useToday()
 
   const dispatchLedger = useCallback((action) => {
     const nextState = earningsReducer(stateRef.current, action)
@@ -242,30 +239,48 @@ export function useEarningsState() {
     return nextState
   }, [])
 
-  const addReward = useCallback((ad) => {
+  const addReward = useCallback((reward) => {
+    if (!reward || typeof reward !== 'object') return false
     const current = stateRef.current
     const dateKey = getDateKey()
-    const instanceId = ad.instanceId || ad.id
-    const refId = `${instanceId}:${dateKey}`
+    const isStreakReward = reward.type === 'streak'
+    const instanceId = reward.instanceId || reward.id
+    const refId = isStreakReward ? reward.refId : `${instanceId}:${dateKey}`
 
     if (
       rewardLocks.current.has(refId)
       || current.transactions.some((transaction) => transaction.refId === refId)
-      || selectAdsWatchedToday(current) >= current.dailyAdLimit
+      || (!isStreakReward && selectAdsWatchedToday(current) >= current.dailyAdLimit)
     ) {
       return false
     }
 
-    rewardLocks.current.add(refId)
-    const transaction = {
-      id: `ad-${refId}`,
-      type: 'ad',
-      title: ad.title,
-      amount: ad.reward,
-      timestamp: new Date().toISOString(),
-      status: 'credited',
-      refId,
+    if (!isStreakReward && !isAdWatchVerified({
+      watchedMs: reward.watchedMs,
+      duration: reward.duration,
+      adStatus: reward.status,
+      alreadyCredited: false,
+    })) {
+      return false
     }
+
+    rewardLocks.current.add(refId)
+    const transaction = isStreakReward
+      ? reward
+      : {
+          id: `ad-${refId}`,
+          type: 'ad',
+          title: reward.title,
+          amount: reward.reward,
+          timestamp: new Date().toISOString(),
+          status: 'credited',
+          refId,
+          meta: {
+            watchedMs: reward.watchedMs,
+            duration: reward.duration,
+            adStatus: reward.status,
+          },
+        }
     const nextState = dispatchLedger({ type: 'ADD_REWARD', transaction })
     if (nextState === current) {
       rewardLocks.current.delete(refId)
@@ -274,10 +289,9 @@ export function useEarningsState() {
     return true
   }, [dispatchLedger])
 
-  const claimBonus = useCallback((bonusId, title, amount, onceEver = false) => {
-    const previousState = stateRef.current
+  const claimBonus = useCallback((bonusId, title, amount) => {
     const dateKey = getDateKey()
-    const claimId = onceEver ? `bonus:${bonusId}` : `${bonusId}:${dateKey}`
+    const claimId = `${bonusId}:${dateKey}`
     const transaction = {
       id: `bonus-${claimId}`,
       type: 'bonus',
@@ -287,33 +301,32 @@ export function useEarningsState() {
       status: 'credited',
       refId: claimId,
     }
+    const previousState = stateRef.current
     return dispatchLedger({
-      type: onceEver ? 'CLAIM_BONUS_ONCE' : 'CLAIM_BONUS',
+      type: 'CLAIM_BONUS',
       bonusId,
       claimId,
       transaction,
     }) !== previousState
   }, [dispatchLedger])
 
-  const claimMilestone = useCallback((milestoneId, title, amount) => {
-    const milestone = STREAK_MILESTONES.find((item) => item.claimId === milestoneId)
-    if (!milestone) return false
-    const previousState = stateRef.current
+  const claimMilestone = useCallback((day) => {
+    const milestone = STREAK_MILESTONES.find((item) => item.days === day)
+    const current = stateRef.current
+    const { streak, streakStartDate } = getStreakData(current)
+    if (!milestone || streak < day || !streakStartDate) return false
+
     const transaction = {
-      id: `streak-${milestone.id}`,
+      id: `streak-${streakStartDate}-${day}`,
       type: 'streak',
-      title,
-      amount,
+      title: milestone.title,
+      amount: milestone.amount,
       timestamp: new Date().toISOString(),
       status: 'credited',
-      refId: milestone.refId,
+      refId: `${streakStartDate}:${day}`,
     }
-    return dispatchLedger({
-      type: 'CLAIM_MILESTONE',
-      claimId: milestoneId,
-      transaction,
-    }) !== previousState
-  }, [dispatchLedger])
+    return addReward(transaction)
+  }, [addReward])
 
   const setAdBatchId = useCallback((batchId) => {
     dispatchLedger({ type: 'SET_AD_BATCH', batchId })
@@ -323,6 +336,7 @@ export function useEarningsState() {
     try {
       if (typeof window !== 'undefined') {
         window.localStorage.removeItem(STORAGE_KEY)
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY)
       }
     } catch (error) {
       console.error('[VELOOP] Could not clear the saved demo earnings ledger.', error)
@@ -332,15 +346,10 @@ export function useEarningsState() {
   }, [dispatchLedger])
 
   useEffect(() => {
-    const checkDate = () => {
-      const dateKey = getDateKey()
-      if (stateRef.current.dateKey !== dateKey) {
-        dispatchLedger({ type: 'DATE_CHANGED', dateKey })
-      }
+    if (stateRef.current.dateKey !== todayKey) {
+      dispatchLedger({ type: 'DATE_CHANGED', dateKey: todayKey })
     }
-    const intervalId = window.setInterval(checkDate, 60_000)
-    return () => window.clearInterval(intervalId)
-  }, [dispatchLedger])
+  }, [dispatchLedger, todayKey])
 
   useEffect(() => {
     if (import.meta.env.DEV) {
@@ -363,6 +372,8 @@ export function useEarningsState() {
     }
   }, [state])
 
+  const streakData = getStreakData(state)
+
   return useMemo(() => ({
     ...state,
     balance: selectBalance(state),
@@ -375,13 +386,17 @@ export function useEarningsState() {
     completedAds: selectCompletedAds(state),
     dailyProgress: selectDailyProgress(state),
     recentEarnings: selectRecentEarnings(state),
-    streak: { ...state.streak, days: selectStreakDays(state) },
+    streak: {
+      days: streakData.streak,
+      streakStartDate: streakData.streakStartDate,
+      todayDone: streakData.todayDone,
+    },
     addReward,
     claimBonus,
     claimMilestone,
     setAdBatchId,
     resetDemoData,
-  }), [state, addReward, claimBonus, claimMilestone, setAdBatchId, resetDemoData])
+  }), [state, addReward, claimBonus, claimMilestone, setAdBatchId, resetDemoData, streakData])
 }
 
 /** Reads the app-wide earnings state, throwing if the provider is missing. */

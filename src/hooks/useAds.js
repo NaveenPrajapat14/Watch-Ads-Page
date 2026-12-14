@@ -192,6 +192,10 @@ function useAds({
     return true
   }, [replaceAds])
 
+  const isAdWatching = useCallback((instanceId) => (
+    adsRef.current.some((ad) => ad.instanceId === instanceId && ad.status === 'watching')
+  ), [])
+
   const availableCount = useMemo(
     () => ads.filter((ad) => ad.status === 'available').length,
     [ads],
@@ -208,6 +212,7 @@ function useAds({
     startAd,
     completeAd,
     cancelAd,
+    isAdWatching,
   }
 }
 
